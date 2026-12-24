@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The 91 — Field Guide to a Fair &amp; Complex World</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    :root {
+      --paper: #FAF7F0;
+      --paper-elevated: #FFFDF9;
+      --ink: #1F1D1A;
+      --ink-muted: #665F55;
+      --line: #E6DFD3;
+      --line-strong: #D5CBB9;
+      --accent: #B44D2D;
+    }
+    html, body {
+      background-color: var(--paper);
+      color: var(--ink);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      margin: 0;
+      padding: 0;
+    }
+    .font-serif-display {
+      font-family: "Georgia", "Iowan Old Style", "Palatino Linotype", "Book Antiqua", serif;
+    }
+    .paper-grid {
+      background-image: radial-gradient(rgba(102, 95, 85, 0.11) 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+    /* Flashcard 3D flip */
+    .flip-scene {
+      perspective: 1400px;
+    }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 360px;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1.25rem;
+      overflow-y: auto;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+    /* Subtle scrollbars */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D5CBB9;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8AB96;
+    }
+    /* Smooth drawer & fade transitions */
+    @keyframes slideInRight {
+      from { transform: translateX(28px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes fadeUp {
+      from { transform: translateY(8px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-slide-in { animation: slideInRight 0.24s ease-out; }
+    .animate-fade-up { animation: fadeUp 0.22s ease-out; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen paper-grid text-[#1F1D1A]">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 bg-[#FAF7F0]/95 backdrop-blur-md border-b border-[#E6DFD3]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button id="brandBtn" class="flex items-center gap-2.5 text-left shrink-0 group focus:outline-none">
+        <div class="w-8 h-8 rounded-lg bg-[#1F1D1A] text-[#FAF7F0] flex items-center justify-center font-serif-display font-bold text-sm tracking-tight shadow-sm group-hover:bg-[#B44D2D] transition-colors">
+          91
+        </div>
+        <div class="leading-tight hidden sm:block">
+          <div class="font-serif-display font-bold text-[15px] tracking-tight">Field Guide</div>
+          <div class="text-[11px] text-[#665F55]">Fair &amp; Complex World</div>
+        </div>
+      </button>
+
+      <!-- Desktop Tabs -->
+      <nav aria-label="Primary" class="flex items-center gap-1 overflow-x-auto no-scrollbar py-1">
+        <button data-tab="overview" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Overview</button>
+        <button data-tab="library" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Library</button>
+        <button data-tab="flashcards" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Flashcards</button>
+        <button data-tab="scenarios" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Scenarios</button>
+        <button data-tab="guide" class="nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap">Guide</button>
+      </nav>
+
+      <!-- Progress Pill -->
+      <div class="hidden md:flex items-center gap-2.5 shrink-0">
+        <div class="text-right leading-none">
+          <div class="text-[11px] text-[#665F55]">Fluent</div>
+          <div id="headerPct" class="text-sm font-semibold tabular-nums">0%</div>
+        </div>
+        <div class="w-16 h-2 rounded-full bg-[#E6DFD3] overflow-hidden">
+          <div id="headerBar" class="h-full bg-[#2B5B4B] transition-all duration-500" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 pb-20">
+    <!-- Dynamic view injected here -->
+    <section id="viewRoot" class="animate-fade-up"></section>
+  </main>
+
+  <!-- Concept Detail Modal / Drawer -->
+  <div id="detailOverlay" class="fixed inset-0 z-50 hidden">
+    <div id="detailBackdrop" class="absolute inset-0 bg-[#1F1D1A]/40 backdrop-blur-[2px]"></div>
+    <aside id="detailPanel" role="dialog" aria-modal="true" class="relative ml-auto h-full w-full max-w-2xl bg-[#FFFDF9] border-l border-[#E6DFD3] shadow-2xl flex flex-col animate-slide-in">
+      <!-- Header -->
+      <div class="px-5 sm:px-7 py-4 border-b border-[#E6DFD3] flex items-center justify-between gap-3 bg-[#FAF7F0]/80">
+        <div id="detailMeta" class="flex items-center gap-2 flex-wrap"></div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="detailPrev" title="Previous concept (←)" class="w-8 h-8 rounded-lg border border-[#E6DFD3] bg-white hover:bg-[#FAF7F0] flex items-center justify-center text-[#665F55] transition-colors" aria-label="Previous">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <button id="detailNext" title="Next concept (→)" class="w-8 h-8 rounded-lg border border-[#E6DFD3] bg-white hover:bg-[#FAF7F0] flex items-center justify-center text-[#665F55] transition-colors" aria-label="Next">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+          <button id="detailClose" title="Close (Esc)" class="w-8 h-8 rounded-lg border border-[#E6DFD3] bg-white hover:bg-[#FAF7F0] flex items-center justify-center text-[#1F1D1A] transition-colors ml-1" aria-label="Close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <!-- Scrollable body -->
+      <div id="detailBody" class="flex-1 overflow-y-auto px-5 sm:px-7 py-6 space-y-6"></div>
+    </aside>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+    <div id="resetBackdrop" class="absolute inset-0 bg-[#1F1D1A]/45 backdrop-blur-[2px]"></div>
+    <div class="relative bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl shadow-xl max-w-md w-full p-6 space-y-4 animate-fade-up">
+      <h3 class="font-serif-display text-xl font-bold">Reset all saved progress?</h3>
+      <p class="text-sm text-[#665F55] leading-relaxed">
+        This clears your mastery ratings (Fluent/Learning), personal reflection notes, study streak, roadmap checkmarks, and scenario high scores stored in this browser.
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="resetCancel" class="px-4 py-2 rounded-lg text-sm font-medium border border-[#E6DFD3] hover:bg-[#FAF7F0] transition-colors">Cancel</button>
+        <button id="resetConfirm" class="px-4 py-2 rounded-lg text-sm font-medium bg-[#B44D2D] text-white hover:bg-[#993E22] transition-colors">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 bg-[#1F1D1A] text-[#FAF7F0] text-xs font-medium px-4 py-2.5 rounded-full shadow-lg"></div>
+
+  <script>
+    const APP_DATA = {"pillars": [{"id": "p1", "num": 1, "title": "How to make decisions", "subtitle": "Your personal circle of control", "short": "Decisions", "color": "#B44D2D", "soft": "#FBF1EC", "border": "#E9CFC5", "count": 20, "description": "Mental tools for cutting through noise, weighing trade-offs, avoiding irreversible errors, and acting cleanly under uncertainty."}, {"id": "p2", "num": 2, "title": "How to think in systems & economics", "subtitle": "Incentives, trade, power & feedback loops", "short": "Systems & Econ", "color": "#2B5B4B", "soft": "#EDF4F1", "border": "#C5DCD3", "count": 20, "description": "How markets, institutions, supply chains, currencies, and digital platforms actually behave once incentives compound."}, {"id": "p3", "num": 3, "title": "Think in human nature & influence", "subtitle": "Psychology, culture, persuasion & status", "short": "Human Nature", "color": "#394B7A", "soft": "#EEF1F7", "border": "#CBD4E6", "count": 19, "description": "Why people believe, buy, fight, cooperate, and misread one another—across cultures, rooms, and relationships."}, {"id": "p4", "num": 4, "title": "How the physical world works", "subtitle": "Science, biology, computing & materials", "short": "Physical World", "color": "#9C6419", "soft": "#FBF4E8", "border": "#E8D5B7", "count": 12, "description": "Foundational mechanics behind modern medicine, AI, cryptography, geology, and the physical constraints of technology."}, {"id": "p5", "num": 5, "title": "Meaning of life & philosophy", "subtitle": "History, strategy, ethics & worldview", "short": "Philosophy", "color": "#6D364F", "soft": "#F6EEF2", "border": "#E0C9D4", "count": 20, "description": "Timeless lenses from ancient empires, global transitions, strategic classics, and ethical traditions for living deliberately."}], "concepts": [{"id": "1-1", "pillar": "p1", "num": 1, "title": "Second-order thinking", "core": "Every action triggers immediate effects, then a chain of downstream reactions—always ask 'And then what?'", "explain": "First-order thinking grabs the obvious, near-term benefit: cut the budget to save cash, skip sleep to finish a slide deck. Second-order thinking traces how people, incentives, and systems adapt to your move over weeks or years, exposing delayed costs or hidden windfalls that reverse the initial payoff.", "wild": "Before accepting a promotion, taking a loan, or changing a team rule, sketch out outcomes at 10 minutes, 10 months, and 10 years. Look for second-order effects on your energy, reputation, and optionality.", "trap": "Over-branching into anxiety. You can't predict the 5th domino—focus on the 2nd and 3rd consequences that are strongly incentive-driven and costly if wrong.", "links": ["1-10", "1-16"]}, {"id": "1-2", "pillar": "p1", "num": 2, "title": "Inversion", "core": "Instead of asking how to guarantee success, ask what would reliably cause failure—and systematically avoid those things.", "explain": "Borrowed from mathematician Carl Jacobi ('invert, always invert') and popularized by Charlie Munger, inversion flips a hard problem backward. Human brains are far better at spotting obvious stupidity and ruin than inventing brilliant shortcuts.", "wild": "Run a pre-mortem before launching a project or moving cities: 'It's one year later and this failed miserably. What happened?' Turn every realistic failure mode into a simple checklist guardrail.", "trap": "Playing purely not to lose. Inversion prevents catastrophic mistakes, but you still need positive direction to choose which worthwhile game to enter.", "links": ["1-19", "1-14"]}, {"id": "1-3", "pillar": "p1", "num": 3, "title": "Bayes' Theorem", "core": "Update your confidence in a belief by combining its starting base rate with how strongly new evidence actually distinguishes truth from noise.", "explain": "People instinctively anchor on vivid stories and forget base rates—how common something actually is before looking at the clue. Bayesian thinking treats beliefs as probabilities, not binary certainties: start with the prior odds, assess how likely the evidence is if your idea is true versus false, and nudge your estimate proportionally.", "wild": "When evaluating a rare medical test, startup pitch, or relationship red flag, ask two questions: 'How often does this happen in general?' and 'Would I see this exact signal even if my suspicion were wrong?'", "trap": "Ignoring base rates (the base-rate fallacy) or treating weak, ambiguous clues as proof that justifies swinging from 5% to 95% confidence overnight.", "links": ["3-19", "1-17"]}, {"id": "1-4", "pillar": "p1", "num": 4, "title": "Opportunity cost", "core": "The real price of any choice isn't just what you pay—it's the best alternative you give up to take it.", "explain": "Every dollar, hour, and unit of attention spent on Option A is silently unavailable for Option B. Because alternatives are invisible on receipts and calendars, people treat 'free' items, low-value meetings, and mediocre commitments as costless.", "wild": "Compare every major yes against your next best real alternative—not against doing nothing. A 'free' webinar costs two hours you could have spent resting, building, or seeing someone you love.", "trap": "Imagining mythical alternatives instead of realistic ones. Measure opportunity cost against what you would actually do with that freed time or capital.", "links": ["1-13", "1-5"]}, {"id": "1-5", "pillar": "p1", "num": 5, "title": "The Pareto Principle (80/20 rule)", "core": "Roughly 20% of inputs tend to produce around 80% of meaningful outputs in complex, real-world systems.", "explain": "Outcomes rarely distribute evenly like height; they cluster in power laws. A handful of customers drive most profit, a few habits shape most of your health, and a small fraction of errors create most support tickets.", "wild": "Audit your week or expenses once a quarter. Circle the 20% of relationships, tasks, or skills driving the bulk of your satisfaction and results—protect them first and trim or automate the low-leverage tail.", "trap": "Assuming the ratio is literally 80/20 or dropping the 'boring' 80% that quietly enables the vital 20% (like sleep, hygiene, or basic bookkeeping).", "links": ["2-18", "1-4"]}, {"id": "1-6", "pillar": "p1", "num": 6, "title": "Survivorship bias", "core": "Studying only the visible winners hides the silent graveyard of people who used the exact same playbook and failed.", "explain": "When we look at billionaires who dropped out, ancient buildings still standing, or viral founders' morning routines, we only sample what survived the filter. Missing data distorts cause and effect—we mistake lucky traits for winning formulas.", "wild": "Whenever you hear success advice, ask: 'How many people tried this identical strategy and vanished?' Check base failure rates and compare winning traits against the dead cohort, not just other winners.", "trap": "Throwing away all lessons from winners out of cynicism. Survivors still reveal what is possible; they just can't tell you what is reliably repeatable.", "links": ["1-3", "1-17"]}, {"id": "1-7", "pillar": "p1", "num": 7, "title": "Hanlon's Razor", "core": "Never attribute to malice what can be adequately explained by carelessness, stress, miscommunication, or incompetence.", "explain": "When someone hurts or inconveniences us, our brains jump to personal intent—they're sabotaging me. In reality, most friction comes from overwhelmed schedules, unclear systems, blind spots, or people simply thinking about their own problems.", "wild": "When a colleague drops the ball or a delayed email stings, assume an honest mistake or messy workflow first. You'll stay calmer, investigate faster, and avoid turning small glitches into feuds.", "trap": "Blind naivety. Once you see a consistent pattern of self-serving harm where incentives clearly reward bad faith, stop using Hanlon's Razor and protect yourself.", "links": ["3-5", "1-8"]}, {"id": "1-8", "pillar": "p1", "num": 8, "title": "Occam's Razor", "core": "Among competing explanations that fit the facts equally well, favor the one that requires the fewest untested assumptions.", "explain": "Every extra moving part you add to a theory is another chance for the theory to break. Occam's Razor isn't a claim that reality is simple—it's a tie-breaker against inventing elaborate conspiracies or convoluted stories when a straightforward mechanism explains the evidence.", "wild": "When troubleshooting a bug, a sales dip, or a tense message, test the simplest mundane cause first (missing password, changed pricing, someone had a rough morning) before theorizing about deep plots.", "trap": "Oversimplifying genuinely complex systems. If the simplest explanation fails to fit a key piece of verified evidence, you have to add complexity back.", "links": ["1-7", "1-9"]}, {"id": "1-9", "pillar": "p1", "num": 9, "title": "First principles thinking", "core": "Strip a problem down to its undeniable basic truths and rebuild the solution from scratch rather than copying by analogy.", "explain": "Reasoning by analogy ('we've always done it this way' or 'everyone in the industry charges X') saves mental energy, so it's useful daily. First principles thinking breaks a product, budget, or career assumption into fundamental physics, economics, or human needs to uncover dramatic leaps.", "wild": "To challenge an expensive habit or stubborn problem, list every assumption inside it, ask 'Is this a law of nature or just a convention?', and recombine the true pieces into a cheaper or cleaner path.", "trap": "Reinventing the wheel on solved problems. First principles is slow and exhausting—save it for high-leverage bets where conventions are visibly broken.", "links": ["1-18", "1-20"]}, {"id": "1-10", "pillar": "p1", "num": 10, "title": "The Cobra Effect", "core": "A well-meaning incentive can backfire and make the exact problem it tried to solve noticeably worse.", "explain": "Named after a colonial anecdote where paying bounties for dead cobras led locals to breed cobras for cash, the Cobra Effect happens whenever rewards pay for a symptom or proxy instead of the real outcome. People rationally game the payout.", "wild": "Whenever designing a bonus, KPI, household rule, or policy, play devil's advocate: 'If I were greedy and lazy, how could I maximize this reward while wrecking the actual goal?'", "trap": "Blaming people for being 'unethical' when the incentive structure itself is practically begging them to game the system.", "links": ["1-11", "1-1"]}, {"id": "1-11", "pillar": "p1", "num": 11, "title": "Goodhart's Law", "core": "When a measure becomes a target, it ceases to be a good measure.", "explain": "Metrics start as helpful indicators of health—lines of code, hospital wait times, test scores, social media likes. The moment careers, bonuses, or funding tie tightly to hitting that single number, people optimize the dashboard rather than the underlying reality.", "wild": "Pair every primary target with a counter-metric (e.g., pair speed with error rate, or sales volume with 90-day retention) and keep rotating qualitative spot checks so numbers don't detach from truth.", "trap": "Abandoning measurement altogether. You still need metrics to navigate—just treat them as imperfect gauges, never as the entire truth.", "links": ["1-10", "1-18"]}, {"id": "1-12", "pillar": "p1", "num": 12, "title": "Circle of competence", "core": "Knowing the exact boundary of what you genuinely understand beats trying to know everything.", "explain": "Inside your circle—built through real feedback, mistakes, and skin in the game—your judgment is sharp. Outside it, even brilliant experts make rookie mistakes because they mistake borrowed vocabulary for lived understanding.", "wild": "Write down the 3–5 topics where you can explain the mechanics, edge cases, and failure modes plainly. Stay disciplined on high-stakes bets inside that ring; shrink position sizes or hire trustworthy specialists outside it.", "trap": "Treating the circle as fixed forever. You can slowly expand it through deliberate study and small experiments—the danger is pretending it's already bigger than it is.", "links": ["1-19", "1-18"]}, {"id": "1-13", "pillar": "p1", "num": 13, "title": "Sunk cost fallacy", "core": "Money, time, or effort already spent cannot be recovered—only future costs and future value matter now.", "explain": "Humans hate admitting waste, so we stay in draining jobs, finish bad books, or keep funding failing projects just to 'honor' past investment. Economically, the past is gone whether you walk away or double down.", "wild": "Use the blank-slate test: 'If I weren't already in this relationship, project, or stock today, would I actively buy into it right now at its current price and terms?' If no, design an exit.", "trap": "Using sunk cost as an excuse to quit at the first dip. Distinguish between a genuinely broken thesis and a normal valley inside a worthwhile long-term commitment.", "links": ["3-8", "1-4"]}, {"id": "1-14", "pillar": "p1", "num": 14, "title": "Asymmetric risk", "core": "Seek bets where the downside is capped and survivable while the upside is open-ended and transformative.", "explain": "Traditional thinking matches risk and reward symmetrically. In real life, payoffs are often lopsided: emailing a mentor risks mild embarrassment for a career-changing ally; reckless leverage risks total ruin for a modest extra yield.", "wild": "Categorize decisions by reversibility and payoff shape. Move quickly on 'two-way doors' with capped downside (writing online, asking for feedback, testing small projects), and move slowly on irreversible bets with tail risk.", "trap": "Chasing 'lottery ticket' payoffs whose tiny wins never offset repeated small bleeds, or underestimating hidden catastrophic downsides ('picking up pennies in front of a steamroller').", "links": ["1-19", "2-18"]}, {"id": "1-15", "pillar": "p1", "num": 15, "title": "Lindy Effect", "core": "For non-perishable things like ideas, books, and tools, each additional year of survival extends its expected future lifespan.", "explain": "Unlike biological bodies that wear out with age, ideas and technologies get battle-tested by time. A book still read after 200 years, or a cooking technique used for 1,000, has already outlasted fads, changing tastes, and new rivals—so it will probably outlast this year's viral trend too.", "wild": "Favor Lindy choices when allocating scarce attention: classic books over hot takes, core fundamentals over flashy frameworks, and timeless design over fleeting aesthetics.", "trap": "Forgetting technology shifts can kill old things fast. Lindy predicts resilience, not immortality—horses were Lindy until internal combustion arrived.", "links": ["1-16", "5-1"]}, {"id": "1-16", "pillar": "p1", "num": 16, "title": "Chesterton's Fence", "core": "Never tear down an existing rule, tradition, or process until you understand why it was put there in the first place.", "explain": "Named after G.K. Chesterton's parable of a reformer encountering a fence across a road: if you can't see why it exists, you shouldn't be allowed to remove it yet. Old structures often prevent a forgotten danger that only reappears after you delete them.", "wild": "Before deleting a weird spreadsheet column, cancelling an old company meeting, or ditching a civic norm, ask long-timers what break originally caused it to exist. Only then decide if the threat is gone.", "trap": "Using it as a permanent veto against progress. Once you genuinely understand the fence's original purpose and confirm the context has changed, remove it cleanly.", "links": ["1-1", "1-15"]}, {"id": "1-17", "pillar": "p1", "num": 17, "title": "Regression to the mean", "core": "Extreme outcomes are usually a mix of real skill and luck—so the next measurement tends to drift back closer to average.", "explain": "When a rookie athlete has a jaw-dropping debut, or a restaurant has a disastrous week, randomness likely pushed the result far from its true baseline. On the very next try, luck tends to be ordinary again, making performance look like it 'slumped' or 'recovered' even when nothing changed.", "wild": "Don't praise or punish solely off extreme single-data spikes. Look at rolling averages before firing someone after a rough quarter or over-hiring after one viral month.", "trap": "Confusing regression with actual decline—or inventing fake causal stories (like the 'Sports Illustrated cover jinx' or claiming scolding works better than praise).", "links": ["1-3", "1-6"]}, {"id": "1-18", "pillar": "p1", "num": 18, "title": "The Map is Not the Territory", "core": "Every model, metric, resume, or framework is a simplified snapshot—never mistake it for messy, living reality.", "explain": "A map is useful precisely because it leaves out trees, traffic, and potholes. Trouble starts when decision-makers stare exclusively at dashboards, spreadsheets, or stereotypes and assume the real world behaves as neatly as their diagram.", "wild": "Make regular contact with the 'territory': talk directly to customers, walk the neighborhood before signing a lease, read primary sources instead of summaries, and notice where your mental map disagrees with reality.", "trap": "Refusing to use models because they're imperfect. You need maps to navigate—just hold them lightly and keep updating them when reality pushes back.", "links": ["1-11", "1-9"]}, {"id": "1-19", "pillar": "p1", "num": 19, "title": "Margin of safety", "core": "Build deliberate buffer room between your estimate and the breaking point so errors and bad luck don't wipe you out.", "explain": "Engineers don't design bridges to hold the exact maximum expected truck weight; they build them to hold several times more. Benjamin Graham brought the idea to investing: buy below conservative value so even if your forecast is slightly wrong, you're still safe.", "wild": "Add slack everywhere failure hurts: keep an emergency cash buffer, pad travel and project deadlines by 25–30%, and avoid maxing out credit, calories, or calendar capacity.", "trap": "Confusing hoard-level caution with prudence. Excess buffer on zero-risk decisions wastes growth; size your margin to the cost of being wrong.", "links": ["1-2", "1-14"]}, {"id": "1-20", "pillar": "p1", "num": 20, "title": "Gall's Law", "core": "A complex system that works almost always evolved from a simple system that worked—complex systems built from scratch rarely work.", "explain": "Formulated by John Gall, this law explains why sprawling 'big bang' software rewrites, grand masterplans, and bloated routines collapse on launch. Working complexity has to grow iteratively, keeping feedback loops alive at every stage.", "wild": "Start embarrassingly small and working: ship a one-page MVP, run a 10-minute daily workout, or test one new team habit for two weeks. Add layers only after the simple core proves reliable.", "trap": "Stopping at the toy version forever. Gall's Law tells you how to start complex things safely, not to avoid ambition.", "links": ["1-9", "5-14"]}, {"id": "2-1", "pillar": "p2", "num": 1, "title": "Game theory & the Prisoner's Dilemma", "core": "When outcomes depend on what others do too, rational self-interest can push everyone into a worse result than cooperation.", "explain": "In the classic Prisoner's Dilemma, two suspects each gain personally by betraying the other—yet if both betray, both end up far worse off than if both stayed silent. Game theory analyzes how strategy shifts when moves are repeated, visible, or backed by enforceable rules.", "wild": "Look for repeated games and align incentives. In long-term careers and partnerships, Robert Axelrod's classic 'tit-for-tat' wins: start cooperative, retaliate fairly if betrayed, forgive quickly, and stay clear.", "trap": "Treating every interaction as a ruthless one-shot game. Most of life is a repeated game where burning trust destroys far more value than one clever betrayal wins.", "links": ["2-2", "5-9"]}, {"id": "2-2", "pillar": "p2", "num": 2, "title": "Tragedy of the Commons", "core": "When a shared resource has free, unpriced access, individuals capture the full benefit of taking more while everyone shares the cost of depletion.", "explain": "Classic examples include overfished oceans, congested highways, noisy shared offices, and exhausted email inboxes. Even conscientious participants feel pressured to grab their share before someone else ruins it.", "wild": "Spot commons problems early—shared Slack channels, meeting calendars, water supply—and fix them with one of three tools: clear norms & social accountability (Elinor Ostrom), usage pricing/quotas, or well-defined ownership.", "trap": "Assuming privatization or heavy-handed state control are the only solutions. Small, high-trust communities often govern shared resources brilliantly with transparent local rules.", "links": ["2-1", "2-19"]}, {"id": "2-3", "pillar": "p2", "num": 3, "title": "Network effects", "core": "A product or platform becomes more valuable to every user simply because more other users join it.", "explain": "Unlike traditional factories that hit diminishing returns, network-effect businesses—telephones, social apps, marketplaces, credit card rails, operating systems—get stronger and harder to dislodge with scale, often yielding 'winner-take-most' dynamics.", "wild": "Evaluate businesses and careers through network density: does each new connection make the whole ecosystem stickier? Beware the reverse too: negative network effects (spam, congestion) can accelerate collapse once trust breaks.", "trap": "Confusing viral growth with durable network effects. If switching costs are zero and users don't benefit from other users being there, growth alone won't build a moat.", "links": ["2-15", "2-18"]}, {"id": "2-4", "pillar": "p2", "num": 4, "title": "Regulatory capture", "core": "Over time, an agency built to police an industry often ends up serving the interests of the biggest players it regulates.", "explain": "Large incumbents have deep lobbying budgets, full-time lawyers, and a revolving door of jobs for former regulators. Ordinary citizens face diffuse costs too small to organize around—so rules quietly bend toward raising barriers that lock out smaller rivals.", "wild": "When reading news about new licensing rules, safety mandates, or complex tax codes, ask 'Qui bono?' (who benefits?). Check whether incumbents helped write rules that raise compliance costs for newcomers.", "trap": "Assuming all regulation is captured or bad. Good rules stop real fraud and pollution—capture is specifically when enforcement gets steered away from public interest.", "links": ["2-10", "2-15"]}, {"id": "2-5", "pillar": "p2", "num": 5, "title": "Supply chain chokepoints", "core": "Global prosperity flows through a tiny handful of physical straits, ports, rails, and specialized factories—disrupt one and the whole system stutters.", "explain": "Geography quietly dictates trade and geopolitics. Maritime passages like the Strait of Malacca, Strait of Hormuz, Suez Canal, and Panama Canal funnel vast shares of oil, food, and manufactured goods; single-region hubs concentrate critical parts like chips or active pharma ingredients.", "wild": "Map the hidden single points of failure in your business, budget, or investments. Efficiency loves 'just-in-time' single sourcing, but resilience needs backup routes, inventory buffers, and geographic diversity.", "trap": "Assuming globalization eliminates geography. Mountains, rivers, warm-water ports, and narrow straits still shape national strategy every bit as much as ideology.", "bookNote": {"exactOnImage": "read: Prisoner of Geography", "title": "Prisoners of Geography", "author": "Tim Marshall", "note": "Shows how mountains, rivers, borders, and sea access silently constrain every major nation's foreign policy and trade routes. (Written as \"Prisoner of Geography\" on your handwritten sheet.)"}, "links": ["2-20", "5-3"]}, {"id": "2-6", "pillar": "p2", "num": 6, "title": "Fiat currency & inflation mechanics", "core": "Modern money isn't backed by gold—its value rests on institutional trust, and expanding money faster than real goods shrinks purchasing power.", "explain": "Fiat currencies (dollars, euros, yen) are issued by governments and central banks that can adjust supply and interest rates to stabilize economies. Moderate inflation encourages spending and cushions debt, while unchecked money creation erodes savings and distorts price signals.", "wild": "Track your wealth in real purchasing power, not nominal dollars. Cash loses value quietly over decades; long-term resilience usually blends productive assets, earning power, and sensible fixed-rate debt awareness.", "trap": "Treating inflation as purely a money-printing story or purely a greedy-companies story. Supply shocks, energy costs, wages, demographics, and monetary expansion all interact.", "bookNote": {"exactOnImage": "read: How an Economy Grows and Why It Crashes (Peter Schiff)", "title": "How an Economy Grows and Why It Crashes", "author": "Peter Schiff & Andrew J. Schiff", "note": "Uses a memorable island-economy fable to illustrate savings, capital formation, productivity, credit expansion, and inflation dynamics."}, "links": ["2-7", "5-17"]}, {"id": "2-7", "pillar": "p2", "num": 7, "title": "Cantillon Effect", "core": "Newly created money doesn't raise all prices at once—whoever touches it first buys at yesterday's prices, while late receivers face tomorrow's.", "explain": "Observed by 18th-century economist Richard Cantillon, fresh money and credit enter the economy through specific channels (banks, governments, large asset holders, bond markets) before trickling into wages and groceries. Early recipients gain purchasing power; wage earners and savers lag behind.", "wild": "Notice why asset prices (stocks, real estate) often surge long before grocery bills or salaries catch up during loose-money cycles. It helps explain widening wealth gaps and why timing access to credit matters.", "trap": "Viewing it as an instant rule on every stimulus. Real-world distribution depends heavily on how new funds are channeled—direct household checks behave differently than bank-collateral loans.", "links": ["2-6", "5-17"]}, {"id": "2-8", "pillar": "p2", "num": 8, "title": "Comparative advantage", "core": "Even if you are better at everything than someone else, you both win by specializing where your relative advantage is largest and trading for the rest.", "explain": "David Ricardo showed that trade depends on opportunity cost, not raw superiority. A top surgeon who types twice as fast as an assistant still makes far more total value by operating and hiring the assistant to handle scheduling.", "wild": "Apply this to careers and households: delegate or outsource tasks where your relative edge is smallest so you can spend more hours on the work only you can do at a high level.", "trap": "Forgetting resilience and learning costs. Extreme hyper-specialization leaves countries or workers vulnerable if a supply chain breaks or demand shifts overnight.", "links": ["1-4", "2-5"]}, {"id": "2-9", "pillar": "p2", "num": 9, "title": "Moral hazard", "core": "People take bigger risks when someone else is forced to pay the bill if things blow up.", "explain": "Insurance, bailouts, and unlimited guarantees protect against misfortune—but they quietly shift downside risk away from the decision-maker. Banks that expect a rescue gamble harder; drivers with full coverage may drive less cautiously.", "wild": "In contracts, hiring, and finance, look for 'skin in the game.' Ask: 'If this person's decision fails badly, what personally happens to them?' Align rewards with shared downside.", "trap": "Eliminating all safety nets out of fear of moral hazard. Smart deductibles, co-pays, and clawbacks preserve protection while curbing reckless risk-taking.", "links": ["2-10", "1-14"]}, {"id": "2-10", "pillar": "p2", "num": 10, "title": "Principal-agent problem", "core": "Whenever you hire someone to act on your behalf, their personal incentives rarely line up perfectly with your best interest.", "explain": "The 'principal' (homebuyer, shareholder, patient, voter) wants the best long-term outcome; the 'agent' (realtor, CEO, doctor, politician) often gets paid on volume, short-term quarterly stock pops, or reelection. That tiny wedge drives billions in wasted effort and quiet conflicts of interest.", "wild": "Before taking advice from any expert, check how they get paid. A flat-fee fiduciary, a transparent milestone bonus, or skin in the game shrinks the gap far more reliably than trusting goodwill alone.", "trap": "Assuming agents are villains. Most are decent people responding predictably to skewed pay formulas and short time horizons.", "links": ["2-9", "2-4"]}, {"id": "2-11", "pillar": "p2", "num": 11, "title": "Soft power & cultural diplomacy", "core": "Co-opting people through attraction—culture, values, universities, brands, and norms—often achieves influence more cheaply than military or economic force.", "explain": "Coined by Joseph Nye, hard power uses sticks and carrots (sanctions, armies, bribes). Soft power makes others *want* what you stand for, whether through cinema, music, global universities, design, or credible institutions—creating lasting goodwill and trust.", "wild": "In leadership and networking, soft power is built by generosity, taste, storytelling, and consistent reputation. People willingly open doors for someone they admire rather than someone who only pressures them.", "trap": "Overrating soft power during acute security crises. Attraction shapes the environment over decades, but hard power still sets boundaries when vital interests collide.", "links": ["5-3", "5-18"]}, {"id": "2-12", "pillar": "p2", "num": 12, "title": "Gresham's Law", "core": "When two forms of money are forced to share the same legal value, 'bad money' drives 'good money' out of circulation.", "explain": "If a government decrees a clipped or cheap coin is worth the same as a pure silver coin, rational people spend the cheap coin immediately and hoard or melt down the pure one. More broadly, whenever markets can't price quality accurately, low quality crowds out high quality.", "wild": "Spot Gresham's Law beyond currency: if platforms reward clickbait identically to deep journalism, clickbait pushes out depth; if teams pay mediocre and great performers the same, top performers leave.", "trap": "Forgetting the exact condition: Gresham's Law requires artificially fixed exchange rates or blind pricing. When users can clearly tell quality apart and price it freely, good money can win.", "links": ["2-6", "1-10"]}, {"id": "2-13", "pillar": "p2", "num": 13, "title": "Arbitrage", "core": "Profit safely by capturing the gap when the same asset, idea, or skill is priced differently in two separate places or markets.", "explain": "Classic financial arbitrage buys cheap on Exchange A and sells high on Exchange B until the price gap disappears. Non-financial arbitrage works the same way: moving remote talent between cost-of-living zones, spotting overlooked skills, or importing a proven idea into a new industry.", "wild": "Look for 'information and attention arbitrage': timeless insights sitting in obscure academic papers, foreign markets, or old books that haven't yet reached your field.", "trap": "Mistaking risky bets for 'riskless arbitrage.' Real price gaps vanish fast; if a huge spread persists, there is usually hidden friction, liquidity risk, or legal catch inside it.", "links": ["2-8", "1-14"]}, {"id": "2-14", "pillar": "p2", "num": 14, "title": "Compound interest vs. exponential decay", "core": "Small, steady percentage changes look invisible at first—then suddenly dominate everything through compounding growth or accelerating erosion.", "explain": "Human intuition thinks linearly (1+1+1), not exponentially (×1.07 repeatedly). The Rule of 72 shows doubling time: 72 divided by the annual rate (7% doubles in ~10 years). The mirror image is exponential decay: neglected skills, high-interest debt, compounding rust, or unchecked inflation shrink value relentlessly.", "wild": "Put compounding on your side early in savings, reputation, health habits, and relationships—and aggressively kill compounding drags like credit card APR, bad sleep, or unaddressed technical debt.", "trap": "Quitting in the 'flat' early phase of compounding, or forgetting that compounding only works if you avoid catastrophic resets (zeroing out).", "links": ["1-19", "1-5"]}, {"id": "2-15", "pillar": "p2", "num": 15, "title": "Natural monopolies", "core": "When massive upfront infrastructure costs make duplicate competitors wasteful, a single provider naturally dominates the market.", "explain": "Laying three separate water pipes, electrical grids, or subway lines down the same street makes no economic sense. Because the cost per additional customer falls steadily as scale grows, one firm naturally becomes the sole supplier—turning the policy debate from 'create rivals' to 'regulate fairly.'", "wild": "Recognize natural-monopoly traits in modern utilities and digital infrastructure (cloud regions, app stores, rail corridors). Expect enduring pricing power—and persistent public scrutiny or regulation.", "trap": "Confusing a true natural monopoly with a government-granted monopoly or an ordinary tech lead that can still be disrupted by a new architecture.", "links": ["2-3", "2-4"]}, {"id": "2-16", "pillar": "p2", "num": 16, "title": "The Resource Curse", "core": "Countries overflowing with easy natural wealth (oil, diamonds, minerals) often develop weaker economies and poorer governance than resource-scarce peers.", "explain": "Easy extraction revenue removes a government's need to tax citizens—weakening accountability, fueling corruption, and inflating the local currency ('Dutch Disease') so manufacturing and export startups can't compete.", "wild": "It happens to individuals and companies too: a massive early windfall, trust fund, or single cash-cow product can dull execution muscle, obscure honest feedback, and make diversification painfully hard.", "trap": "Thinking resources are always a curse. Countries like Norway escaped it by pairing extraction with transparent democratic institutions and disciplined sovereign wealth funds.", "links": ["2-4", "1-10"]}, {"id": "2-17", "pillar": "p2", "num": 17, "title": "Dark patterns in UX", "core": "User interfaces deliberately engineered to steer people into choices that benefit the business—like unwanted subscriptions, extra fees, or data sharing.", "explain": "Tactics include 'roach motels' (one-click signup, phone-call cancel), confirmshaming ('No thanks, I prefer paying full price'), pre-checked add-on boxes, fake countdown timers, and buried privacy toggles. They exploit laziness, friction, and loss aversion.", "wild": "Pause whenever a website creates frantic urgency, hides the 'decline' button in faint gray, or makes exiting harder than entering. As a builder, avoid them: short-term conversion bumps destroy brand trust and draw regulators.", "trap": "Confusing persuasive, clear design (good defaults, helpful onboarding) with deceptive manipulation. Good UX clarifies choices; dark patterns disguise them.", "links": ["3-8", "3-10"]}, {"id": "2-18", "pillar": "p2", "num": 18, "title": "Venture capital power laws", "core": "In high-uncertainty creative and startup bets, returns aren't normally distributed—one outlier typically returns more than every other investment combined.", "explain": "In a typical VC fund of 25–30 startups, half may fail or return nothing, a few break even, and one massive winner (like a generational software platform) carries the entire portfolio. Missing that single outlier hurts far more than picking five extra failures.", "wild": "Understand why investors obsess over 'how big could this be if it works?' rather than 'what's the chance it fails?' The same logic applies to publishing, filmmaking, and career experiments: swing thoughtfully at high-upside asymmetric projects.", "trap": "Running power-law bets with money you cannot afford to lose, or confusing high-risk startups with steady cash-flow businesses where minimizing failures *does* rule.", "links": ["1-5", "1-14"]}, {"id": "2-19", "pillar": "p2", "num": 19, "title": "Urban planning & induced demand", "core": "Adding more lanes to relieve traffic lowers driving cost temporarily—which draws more drivers onto the road until congestion returns.", "explain": "Just like lowering the price of a good increases demand, widening highways makes driving feel faster in the short run. People shift routes, abandon transit, move farther out, or take extra trips—so within a few years, rush-hour traffic often sits right back where it started.", "wild": "Notice induced demand in daily life: expanding storage closets fills them with clutter; answering emails instantly floods you with more emails; adding server capacity without discipline attracts bloated jobs.", "trap": "Claiming widening roads *never* helps. It moves more total people per hour—it just rarely keeps peak congestion empty without pricing (tolls) or reliable transit alternatives.", "links": ["2-2", "1-1"]}, {"id": "2-20", "pillar": "p2", "num": 20, "title": "Geopolitics of semiconductors", "core": "Modern AI, phones, cars, and defense systems all hinge on the most fragile, geographically concentrated supply chain humans have ever built.", "explain": "No single country can make cutting-edge chips alone. Design software and core architectures center in the US; extreme ultraviolet (EUV) lithography machines come from one Dutch company (ASML); specialized chemicals and wafers concentrate in Japan and Europe; and the bulk of advanced fabrication sits in Taiwan (TSMC).", "wild": "Follow chip export controls, foundry subsidies, and Taiwan Strait news as early signals for global tech pricing, inflation, AI capability timelines, and geopolitical alliances over the next decade.", "trap": "Assuming new domestic fabs replicate decades of supplier ecosystems overnight. Buildings go up in a few years; dense networks of talent, chemistry, and yield mastery take far longer.", "links": ["2-5", "4-3"]}, {"id": "3-1", "pillar": "p3", "num": 1, "title": "High-context vs. low-context cultures", "core": "Low-context cultures put the message explicitly in the words; high-context cultures encode much of the meaning in tone, relationship, silence, and what is left unsaid.", "explain": "Popularized by anthropologist Edward T. Hall and brought to workplace life by Erin Meyer, this spectrum explains countless global misunderstandings. In low-context settings (e.g., US, Germany, Netherlands), directness shows clarity and respect. In high-context settings (e.g., Japan, many Middle Eastern and Latin American cultures), bluntness can feel rude because listeners expect to read between the lines.", "wild": "With international colleagues, adapt both ways: when speaking to low-context peers, recap agreements explicitly in writing; when working with high-context peers, listen carefully for hesitation, indirect phrasing ('that might be difficult' often means no), and follow up privately.", "trap": "Turning cultural averages into rigid stereotypes. Individuals vary widely within every country—use the map as a starting hypothesis, then observe the actual person.", "bookNote": {"exactOnImage": "read: The Culture Map by Erin Meyer", "title": "The Culture Map", "author": "Erin Meyer", "note": "Breaks cross-cultural teamwork into 8 practical scales—including Communicating (low vs. high context), Evaluating, Leading, and Disagreeing."}, "links": ["3-2", "3-13"]}, {"id": "3-2", "pillar": "p3", "num": 2, "title": "Power Distance Index (PDI)", "core": "Measures how readily a culture accepts unequal power—from flat, challenge-the-boss rooms to hierarchical, defer-to-authority structures.", "explain": "Developed by Geert Hofstede, PDI explains why a meeting feels electric in one country and awkward in another. In low-PDI workplaces, junior staff openly question leaders and leaders stay approachable; in high-PDI environments, titles matter deeply, decisions flow top-down, and publicly contradicting a senior harms harmony.", "wild": "When leading diverse teams, explicitly invite dissenting ideas safely (anonymous notes, round-robin prompts, 1-on-1 check-ins) so silence isn't misread as agreement—and notice when deference signals respect rather than lack of initiative.", "trap": "Assuming low PDI is universally 'better.' Clear hierarchy speeds decisive execution in crises; flat structure fuels candid innovation. Know which room you're standing in.", "links": ["3-1", "3-18"]}, {"id": "3-3", "pillar": "p3", "num": 3, "title": "The Mere-Exposure Effect", "core": "People naturally grow to like things, songs, brands, and faces simply because they see them repeatedly.", "explain": "Familiarity lowers cognitive friction and signals safety to the brain—what feels recognizable feels trustworthy. Advertisers, politicians, and pop radio exploit this relentlessly, often turning an initial shrug into warm preference after repeated encounters.", "wild": "Build credibility in career and creative work through steady, reliable visibility rather than one giant splash. Conversely, catch yourself preferring the familiar option over the better one just because you've heard its name more often.", "trap": "Over-exposure creates irritation and burnout. Repeated exposure builds liking best when the baseline impression starts neutral or positive—not when something already annoys you.", "links": ["3-14", "3-11"]}, {"id": "3-4", "pillar": "p3", "num": 4, "title": "Cognitive dissonance", "core": "Holding two clashing beliefs—or acting against your self-image—creates mental discomfort that pushes your mind to rationalize the conflict away.", "explain": "Discovered by Leon Festinger, cognitive dissonance explains why people often change their beliefs to fit their past actions instead of the reverse. Once you pay too much for a car, defend a bad boss, or sink years into a harsh group, admitting error threatens your ego—so you invent reasons why it was actually worth it.", "wild": "Watch for rationalizations right after expensive purchases, big public pledges, or arguments. Give yourself emotional permission to say 'I learned something new and changed my mind' without tying beliefs to identity.", "trap": "Assuming facts alone dissolve someone's dissonance. Presenting blunt counter-evidence often makes people double down harder unless their dignity stays intact.", "links": ["3-19", "1-13"]}, {"id": "3-5", "pillar": "p3", "num": 5, "title": "Fundamental attribution error", "core": "We explain other people's mistakes by blaming their character, while excusing our own mistakes by blaming the situation.", "explain": "When someone cuts us off in traffic, they're 'a selfish jerk.' When *we* cut someone off, we're 'late for a crucial appointment.' Because we feel our own pressures directly and see only outsiders' visible behavior, we over-credit personality and ignore hidden context.", "wild": "Before labeling a coworker lazy, cold, or unreliable, ask: 'What invisible constraints—workload, unclear instructions, personal stress—would make a reasonable person act this exact way?'", "trap": "Swinging to the opposite extreme where nobody owns responsibility for repeat harmful patterns. Situations explain single slips; patterns still reveal habits and values.", "links": ["1-7", "3-12"]}, {"id": "3-6", "pillar": "p3", "num": 6, "title": "The Halo Effect", "core": "One standout positive trait—beauty, polish, fame, or a prestigious degree—quietly colors how we judge everything else about that person or product.", "explain": "If a speaker looks sharp and speaks confidently, listeners subconsciously assume they're also more honest, competent, and intelligent. The 'horn effect' runs in reverse: one awkward flaw taints every other judgment.", "wild": "In hiring and evaluating deals, separate traits deliberately: score work samples blindly where possible, judge each dimension independently, and notice when charisma or brand polish is substituting for real substance.", "trap": "Thinking you're immune because you're analytical. Halo impressions happen automatically in milliseconds before conscious reasoning even boots up.", "links": ["3-10", "3-19"]}, {"id": "3-7", "pillar": "p3", "num": 7, "title": "Mimetic desire", "core": "We rarely want things purely from inside ourselves—we learn what to desire by watching what admired peers desire.", "explain": "Theorist René Girard argued human desire is triangular: you, the object, and the 'model' whose desire signals the object is valuable. This explains luxury hype, crowded career paths (everyone chasing the same prestige track), and sudden rivalries over prizes nobody cared about yesterday.", "wild": "Audit your biggest goals with a blunt question: 'If nobody I know could ever see that I achieved or bought this, how badly would I still want it?' Separate authentic curiosity from borrowed prestige.", "trap": "Assuming all imitation is bad. Modeling good mentors teaches great tastes and standards early on—the trap is blindly fighting for scarce trophies you don't even enjoy.", "links": ["3-18", "3-11"]}, {"id": "3-8", "pillar": "p3", "num": 8, "title": "Loss aversion", "core": "Losing $100 hurts roughly twice as much psychologically as gaining $100 feels good.", "explain": "Central to Daniel Kahneman and Amos Tversky's Prospect Theory, loss aversion makes humans far more motivated to protect what they have than to chase equivalent gains. That fuels status quo bias, holding losing stocks too long, and reacting intensely to small pay cuts or revoked perks.", "wild": "In negotiation and change management, frame what people stand to lose by stalling—not just abstract upside. For personal investing, automate rebalancing and look at portfolios less often so short-term drops don't trigger panic.", "trap": "Being so paralyzed by minor potential losses that you miss compounding decades of sensible growth (or refusing to leave a mediocre job out of fear of change).", "links": ["1-13", "3-10"]}, {"id": "3-9", "pillar": "p3", "num": 9, "title": "Zeigarnik Effect", "core": "Unfinished tasks and open loops linger loudly in memory, while completed ones release their mental grip.", "explain": "Noticed by psychologist Bluma Zeigarnik watching waiters remember unpaid orders effortlessly and forget them seconds after payment, incomplete work keeps a background browser tab humming in your brain—driving both focus and bedtime rumination.", "wild": "Use it two ways: beat procrastination by writing just one ugly sentence to open the loop, and quiet nighttime racing thoughts by doing a 2-minute 'brain dump' writing down tomorrow's exact next step so your brain trusts it won't be lost.", "trap": "Leaving dozens of open projects half-finished—too many active loops create chronic anxiety and scatter attention rather than sharpening it.", "links": ["3-16", "3-17"]}, {"id": "3-10", "pillar": "p3", "num": 10, "title": "Framing effects", "core": "Identical facts produce dramatically different decisions depending purely on how the choice is worded or anchored.", "explain": "Patients accept surgery far more readily when told it has a '90% survival rate' than a '10% mortality rate.' '95% lean beef' sells better than '5% fat.' The underlying reality didn't budge—only the spotlight did.", "wild": "Whenever a pitch, headline, or contract feels irresistibly urgent, translate it into the opposite frame: invert percentages, compare against an absolute baseline, and strip emotional adjectives to see the bare numbers.", "trap": "Treating framing purely as a manipulation trick. Honest leaders still have to frame ideas—good framing illuminates real trade-offs instead of hiding them.", "links": ["3-8", "2-17"]}, {"id": "3-11", "pillar": "p3", "num": 11, "title": "Social proof & herd behavior", "core": "When uncertain, humans look sideways at what everyone else is doing and assume the crowd knows something they don't.", "explain": "This shortcut works wonderfully most days—a packed restaurant usually serves decent food, and checking reviews saves hours. Yet it also triggers bubbles, bank runs, viral misinformation, and the bystander effect where nobody calls for help because nobody else moved first.", "wild": "Ask yourself: 'Am I following verified evidence, or am I copying ten people who are each copying ten other people?' Check independent primary quality before jumping into hot trends.", "trap": "Reflexively being a contrarian just to stand out. Crowds are often right on ordinary, well-tested things; fade the herd only when you actually see why it's distorted.", "links": ["3-7", "3-3"]}, {"id": "3-12", "pillar": "p3", "num": 12, "title": "Nonviolent Communication (NVC)", "core": "Replace blame and judgment with four clear pieces: Observation, Feeling, Need, and a specific Request.", "explain": "Developed by Marshall Rosenberg, NVC lowers defensiveness in tense conversations by separating raw facts ('You missed two deadlines') from loaded labels ('You're irresponsible'). Naming your genuine emotion and underlying need invites collaboration instead of counter-attack.", "wild": "Try the template next time tension flares: 'When [observable fact] happened, I felt [emotion] because I need [core need]. Would you be open to [concrete, doable request]?'", "trap": "Sounding scripted or robotic ('I hear you expressing frustration...'), or smuggling disguised demands inside a fake 'request' where 'no' isn't allowed.", "links": ["3-13", "3-5"]}, {"id": "3-13", "pillar": "p3", "num": 13, "title": "Active listening & mirroring", "core": "Reflecting back a speaker's key words and underlying emotion builds immediate trust—and lets people feel genuinely heard before you respond.", "explain": "Most people don't listen to understand; they wait for their turn to reload and speak. Mirroring (gently repeating the last 1–3 critical words) and labeling emotions ('It sounds like you're stretched thin') slows down conflict and encourages the other person to share what really matters.", "wild": "In negotiations or emotional talks, resist jumping straight to advice. Pause, mirror the core phrase neutrally, and summarize their view until they say, 'That's right.' Only then share your perspective.", "trap": "Mimicking awkwardly or turning empathy into a shallow sales script. Real listening requires genuine curiosity—people immediately smell performative technique.", "links": ["3-12", "3-1"]}, {"id": "3-14", "pillar": "p3", "num": 14, "title": "The Illusory Truth Effect", "core": "Repeating a statement makes the brain process it more smoothly—and we mistake that processing ease for truth.", "explain": "Even claims you know are doubtful feel more credible the fifth or tenth time you hear them across newsfeeds, slogans, or rumors. Fluency acts as a subconscious fake badge of accuracy, which is why constant repetition is the oldest tool in marketing and propaganda.", "wild": "Treat viral catchphrases and endlessly repeated talking points with extra skepticism. Verify the original source once rather than letting sheer volume wear down your filter.", "trap": "Accidentally spreading false claims yourself just to 'debunk' them by repeating the myth headline verbatim—lead with the true fact first instead.", "links": ["3-3", "5-18"]}, {"id": "3-15", "pillar": "p3", "num": 15, "title": "Attachment styles in adulthood", "core": "Early caregiving patterns shape default instincts for trust, closeness, and conflict—typically Secure, Anxious, Avoidant, or Disorganized.", "explain": "Attachment theory (Bowlby, Ainsworth, Hazan & Shaver) shows how people handle vulnerability and distance. Secure adults balance closeness and autonomy; anxious styles fear abandonment and seek reassurance; avoidant styles protect independence by pulling away when closeness spikes.", "wild": "Recognize the 'anxious-avoidant trap' in relationships and friendships—one chases harder, the other retreats farther. Notice your default stress reaction without shaming it; secure habits can be learned steadily with reliable partners.", "trap": "Turning attachment labels into permanent horoscopes or weapons ('I can't help it, I'm avoidant'). Styles are tendencies under stress, not unchangeable destinies.", "links": ["3-12", "3-13"]}, {"id": "3-16", "pillar": "p3", "num": 16, "title": "Ego depletion & decision fatigue", "core": "After hours of tough choices and self-control, decision quality noticeably dips—pushing brains toward defaults, impulse, or avoidance.", "explain": "While strict lab models of 'willpower as a literal blood-glucose tank' have been debated and narrowed in replication studies, real-world fatigue is unmistakable: late in the day, tired people accept worse compromises, skip hard judgments, and give in to easy frictionless defaults.", "wild": "Protect your sharpest hours for your highest-stakes thinking. Automate trivial daily choices (routines, meals, recurring bills), front-load hard calls before lunch, and never sign major agreements exhausted.", "trap": "Using 'I'm fatigued' as an excuse for everything, or ignoring simple biological levers like sleep, food, breaks, and clarity of priorities.", "links": ["3-9", "1-5"]}, {"id": "3-17", "pillar": "p3", "num": 17, "title": "The Story Circle & Hero's Journey", "core": "Memorable stories follow a timeless loop: comfort, a desire or disruption, stepping into the unknown, adapting, paying a price, returning transformed.", "explain": "Joseph Campbell mapped mythic patterns across cultures into the Hero's Journey; Dan Harmon distilled it into an 8-beat Story Circle (You, Need, Go, Search, Find, Take, Return, Change). Humans think in narratives of tension and transformation, not bullet-point lists.", "wild": "Structure pitches, talks, and personal updates around a clear problem, turning point, lesson learned, and changed reality—audiences remember a crisp arc long after they forget raw stats.", "trap": "Forcing every tiny memo into an epic drama, or making *yourself* the hero of a customer pitch when the audience should feel like the protagonist.", "links": ["3-9", "2-11"]}, {"id": "3-18", "pillar": "p3", "num": 18, "title": "Status games (dominance vs. prestige)", "core": "Humans chase status in two distinct ways: dominance uses fear and coercion; prestige earns voluntary deference through skill and generosity.", "explain": "Anthropologists Henrich and Gil-White showed both paths exist across societies. Dominance grabs power quickly through intimidation and zero-sum turf wars; prestige attracts loyal followers who willingly imitate and elevate you because you teach and contribute real value.", "wild": "Recognize which status game a room is playing. Play prestige games long-term—share credit, build deep mastery, stay calm under pressure—and avoid wasting energy trying to out-bully dominance players.", "trap": "Assuming you can opt out of status games completely. Even loudly rejecting status often becomes its own subtle status game—just choose healthy, positive-sum ones.", "links": ["3-7", "3-2"]}, {"id": "3-19", "pillar": "p3", "num": 19, "title": "Confirmation bias", "core": "Our minds eagerly collect evidence that confirms what we already believe and quietly filter out or nitpick evidence that disagrees.", "explain": "Confirmation bias isn't simple stubbornness—it's asymmetric skepticism. Supporting evidence gets waved straight through ('Makes total sense!'), while disconfirming evidence faces courtroom cross-examination ('Well, that sample looks flawed').", "wild": "Before locking in a big decision, run a deliberate 'steelman' check: find the smartest person who disagrees with you, summarize their strongest case in a way they'd endorse, and name what evidence would change your mind.", "trap": "Assuming reading more news fixes it. Higher intelligence often just makes people better lawyers for their own existing beliefs unless they practice active disconfirmation.", "links": ["1-3", "3-4"]}, {"id": "4-1", "pillar": "p4", "num": 1, "title": "Neuroplasticity", "core": "Your brain physically rewires its connections throughout adulthood in response to what you repeatedly practice, feel, and pay attention to.", "explain": "Neurons that fire together wire together: myelin wraps around heavily used circuits to speed them up, while neglected pathways gradually prune back. Adults learn more slowly than toddlers, yet intense focus, deliberate practice, error feedback, and sleep still reshape brain wiring remarkably well.", "wild": "Treat learning a tough skill or breaking a habit as physical remodeling: short focused reps with real feedback beat passive highlighting, and deep sleep locks in the structural changes you triggered while awake.", "trap": "Thinking 'rewiring' works in either direction by wishful thinking. You don't just wire good habits—scrolling in outrage or rehearsing worry strengthens those circuits with equal loyalty.", "links": ["4-12", "4-6"]}, {"id": "4-2", "pillar": "p4", "num": 2, "title": "CRISPR & gene editing", "core": "A programmable molecular pair of scissors borrowed from bacteria that lets scientists find, cut, and edit specific DNA letters inside living cells.", "explain": "Guide RNA acts like a GPS search string pointing the Cas9 enzyme (or newer base/prime editors) to an exact spot in the genome. Once cut, the cell's own repair machinery disables a faulty gene or inserts a corrected sequence—turning once-theoretical genetic cures (like for sickle cell disease) into real therapies.", "wild": "Distinguish somatic editing (treating one patient's cells—stops with them) from germline editing (altering embryos/eggs/sperm—inherited by future generations and ethically far thornier). Expect rapid breakthroughs in blood, liver, eye, and crop resilience.", "trap": "Picturing instant 'designer babies.' Most everyday traits (height, intelligence, personality) involve thousands of interacting genes plus environment—not one neat single-gene switch.", "links": ["4-5", "4-6"]}, {"id": "4-3", "pillar": "p4", "num": 3, "title": "Transformers & Large Language Models (LLMs)", "core": "AI models built on 'attention' layers that predict the next token in context—absorbing patterns of language, code, and reasoning across vast text.", "explain": "Introduced in 2017 ('Attention Is All You Need'), Transformers let neural networks weigh how every word in a passage relates to every other word in parallel instead of reading strictly left-to-right. Scaled up on massive data and compute, next-token prediction produces surprising fluency, synthesis, coding, and tool use.", "wild": "Use LLMs like brilliant, tireless interns who sometimes bluff with total confidence: give crisp context and examples, delegate drafting, translation, structuring, and brainstorming—then independently verify high-stakes facts, numbers, and logic.", "trap": "Anthropomorphizing fluent prose as genuine lived understanding or reliable truth. LLMs have no built-in ground-truth meter—confident tone says nothing about factual accuracy.", "links": ["2-20", "1-18"]}, {"id": "4-4", "pillar": "p4", "num": 4, "title": "Public-key cryptography", "core": "A mathematical system using two linked keys—one public to lock messages, one private to unlock them—enabling secure commerce between strangers.", "explain": "Before public-key encryption (Diffie-Hellman, RSA, elliptic curves), two people had to secretly meet to share a password before talking privately. Asymmetric math flips that: anyone can lock a box using your public padlock, yet only your secret private key opens it. The same math powers digital signatures verifying who sent a message.", "wild": "Every `https://` lock icon, banking session, encrypted messenger, software update, and hardware passkey depends on this daily. Never share a private key or seed phrase; verify identities on high-stakes wire requests.", "trap": "Thinking encryption alone keeps you completely safe. Strong math protects data in transit—not against phishing, leaked passwords, compromised devices, or human social engineering.", "links": ["4-7", "1-19"]}, {"id": "4-5", "pillar": "p4", "num": 5, "title": "mRNA technology", "core": "Instead of injecting a weakened virus or lab-grown protein, mRNA slips cells a temporary recipe card so your own body builds a harmless target protein briefly.", "explain": "Messenger RNA is naturally produced in your cells all day to carry instructions from DNA to ribosomes (protein factories), then rapidly breaks down. Wrapped in tiny lipid bubbles, synthetic mRNA delivers instructions for a viral spike or therapeutic protein—training the immune system without editing your DNA or causing the disease.", "wild": "Look beyond COVID vaccines: programmable mRNA platforms are now being tested for personalized cancer vaccines, flu combos, and rare protein-deficiency treatments because scientists can swap the 'recipe' rapidly once the target is known.", "trap": "Confusing mRNA with DNA editing. mRNA operates in the cell's outer cytoplasm and never enters the nucleus where your chromosomal DNA lives.", "links": ["4-9", "4-2"]}, {"id": "4-6", "pillar": "p4", "num": 6, "title": "Epigenetics", "core": "Chemical 'dimmer switches' sitting on top of DNA turn specific genes up, down, or silent without altering the underlying genetic letters.", "explain": "A heart cell, skin cell, and neuron carry the exact same DNA code—epigenetic tags (like DNA methylation and histone packing) decide which chapters get read aloud. Sleep, chronic stress, nutrition, exercise, toxins, and aging all nudge these switches over a lifetime.", "wild": "Think of DNA as the sheet music and epigenetics as the conductor. You can't rewrite every hereditary gene, but daily habits visibly influence how loudly protective or inflammatory pathways express themselves.", "trap": "Buying 'epigenetic miracle' hype claiming every trauma or salad permanently rewrites your children's genes. Human cells wipe clean most epigenetic marks between generations.", "links": ["4-1", "4-2"]}, {"id": "4-7", "pillar": "p4", "num": 7, "title": "Quantum computing", "core": "Computers using qubits—able to hold superposed probabilities and interference—to crack narrow classes of math problems classical machines can't.", "explain": "Classical bits are cleanly 0 or 1. Quantum bits (qubits) can sit in fragile superpositions and become entangled, allowing algorithms to amplify right answers and cancel wrong ones on very specific tasks: simulating molecular chemistry, materials discovery, optimization, and factoring large numbers (threatening legacy RSA encryption).", "wild": "Pay attention to 'error-corrected logical qubits,' not noisy raw qubit headlines—and watch post-quantum cryptography standards rolling out across banks and tech firms to future-proof encrypted secrets today.", "trap": "Believing quantum computers will replace your laptop or speed up every app. For ordinary browsing, databases, and streaming, classical silicon remains vastly cheaper and faster.", "links": ["4-4", "2-20"]}, {"id": "4-8", "pillar": "p4", "num": 8, "title": "Plate tectonics & deep time", "core": "Earth's crust is a mosaic of slow-moving rocky plates drifting centimeters a year—shaping continents, oceans, earthquakes, volcanoes, and life over billions of years.", "explain": "Driven by heat from Earth's interior, continental and oceanic plates collide (raising the Himalayas), pull apart (opening the Atlantic), and slide sideways (San Andreas). Understanding 'deep time' (4.5 billion years) makes seemingly eternal landscapes look lively and restless.", "wild": "Use deep time to calibrate perspective on climate, earthquake zones, and human history. All of recorded civilization sits inside the last 0.0001% of Earth's history—a thin coat of paint atop geological rhythms.", "trap": "Confusing geological climate swings (spanning millennia) with rapid modern shifts (spanning decades)—the *rate* of change determines whether ecosystems and cities can adapt.", "links": ["1-15", "5-19"]}, {"id": "4-9", "pillar": "p4", "num": 9, "title": "Adaptive immunity (T-cells & B-cells)", "core": "Your body's custom defense branch that learns specific invaders, deploys targeted weapons, and remembers them for years afterward.", "explain": "While innate immunity reacts immediately like a general security guard, adaptive immunity acts like detectives: B-cells craft precision antibodies that tag free-floating viruses and bacteria, while T-cells coordinate the response and destroy already-infected human cells. Memory cells remain on patrol so a second encounter is crushed swiftly.", "wild": "It explains why vaccination works, why autoimmune flares happen (mistakenly targeting 'self'), and why recovering from stress and sleeping well materially boosts immune readiness after exposures.", "trap": "Thinking you want to 'boost' your immune system to maximum. An overactive immune system attacks your own tissues—what you actually want is a well-regulated, balanced response.", "links": ["4-5", "4-12"]}, {"id": "4-10", "pillar": "p4", "num": 10, "title": "GPS & trilateration", "core": "Your phone pinpoints location by measuring exact light-speed travel times from at least four satellites carrying ultra-precise atomic clocks.", "explain": "Knowing your distance from one satellite places you on a giant sphere; intersecting three spheres narrows you to a spot on Earth; a fourth satellite resolves your phone's cheap clock error. Because satellites orbit high and move fast, engineers even correct for Einstein's relativity—without it, GPS would drift by ~10 kilometers every day.", "wild": "Remember GPS is a silent, one-way radio whisper that requires no cell service (your phone only receives) yet can be jammed or spoofed—aviation, shipping, financial timestamps, and power grids all rely on its fragile timing signal.", "trap": "Assuming GPS 'tracks' you outward. Standard GPS reception is passive—your phone transmits location only when an app explicitly sends it over cellular or Wi-Fi.", "links": ["2-5", "4-4"]}, {"id": "4-11", "pillar": "p4", "num": 11, "title": "E-waste & rare earth refining", "core": "Clean, sleek digital devices and EVs depend on energy-intensive mining and chemical separation of trace elements—leaving a heavy physical tail at end of life.", "explain": "Rare earth elements (like neodymium and dysprosium for strong magnets) aren't actually rare in the crust; they're rare in concentrated deposits and notoriously messy to chemically refine from rock. Meanwhile, millions of tons of discarded electronics leak lead and mercury if informally dumped rather than recycled.", "wild": "Look past the minimalist aluminum shell of gadgets and 'green' tech claims. Extending device life by even 2–3 years, repairing batteries, and using certified e-waste recyclers beats constantly upgrading for marginal gains.", "trap": "Using e-waste downsides to dismiss electrification outright. Every energy system has material costs—fossil fuels burn continuously, while minerals can theoretically be recovered and reused.", "links": ["2-5", "2-16"]}, {"id": "4-12", "pillar": "p4", "num": 12, "title": "Placebo & nocebo effects", "core": "Expectation itself triggers real, measurable biological changes—improving pain and symptoms (placebo) or amplifying real side effects (nocebo).", "explain": "Brain imaging confirms placebo relief releases genuine endogenous opioids and dopamine. The reverse, nocebo, happens when anxious expectation or scary phrasing creates real headaches, nausea, or fatigue—even from an inert sugar pill.", "wild": "That's why rigorous science requires double-blind, placebo-controlled trials: personal testimonials can't separate genuine drug chemistry from expectation, natural recovery, and compassionate care.", "trap": "Assuming placebo cures structural disease like broken bones or aggressive tumors. It powerfully modifies *perceived symptoms* (pain, nausea, anxiety, fatigue)—not underlying cell repair.", "links": ["4-1", "3-10"]}, {"id": "5-1", "pillar": "p5", "num": 1, "title": "Stoicism", "core": "Focus fiercely on what you control—your judgment, character, and effort—and accept everything outside it with steady composure.", "explain": "Practiced by Marcus Aurelius, Epictetus, and Seneca, Stoicism isn't about suppressing emotion; it's about refusing to suffer twice over events you can't steer. Tools like negative visualization (mentally rehearsing loss so you appreciate what you have) and the dichotomy of control build quiet resilience under pressure.", "wild": "When stressed, draw a line down a page: 'In my control' vs. 'Not in my control.' Pour 100% of your energy into the left column and practice calmly releasing the right—especially other people's opinions and yesterday's outcomes.", "trap": "Confusing Stoicism with emotional numbness or passive acceptance of injustice. True Stoics engaged deeply in civic life, loved fiercely, and acted decisively on moral duty.", "links": ["5-16", "1-2"]}, {"id": "5-2", "pillar": "p5", "num": 2, "title": "The Late Bronze Age Collapse", "core": "Around 1200 BCE, a tightly interconnected Mediterranean world shattered within decades—proving complex, brittle civilizations can unravel fast.", "explain": "Mycenaeans, Hittites, Canaanite cities, and Egyptian power hubs relied on fragile long-distance trade in tin and copper to forge bronze. Historians point to a 'systems collapse' cascade: drought, earthquakes, internal unrest, migrating raiders ('Sea Peoples'), and disrupted trade reinforcing each other until literacy and cities vanished for centuries.", "wild": "It's history's starkest reminder of fragility hidden behind efficiency. Single-node supply chains, debt stacking, and interlocking crises look stable right up until multiple shocks arrive simultaneously.", "trap": "Blaming one dramatic villain (like mysterious Sea Peoples alone). Big collapses are almost always tangled feedbacks—stressors compounding an already over-optimized system.", "links": ["2-5", "1-19"]}, {"id": "5-3", "pillar": "p5", "num": 3, "title": "The Silk Road", "core": "Less a single highway than a sprawling web of trade routes that moved silk, spices, paper, religions, inventions, and plagues between East and West.", "explain": "Operating for over a millennium across Central Asia and maritime lanes, the Silk Road knit China, India, Persia, and the Mediterranean together. Ideas like papermaking, Buddhism, algebra, and gunpowder traveled alongside merchants—reshaping distant empires that never met directly.", "wild": "Remember that trade routes never carry *only* goods. Whenever two networks link up, they cross-pollinate culture, standards, and technology—along with shared vulnerabilities like diseases or financial contagion.", "trap": "Picturing one paved road traversed end-to-end by lone travelers. Most goods changed hands through chains of local middlemen across dozens of oasis cities.", "links": ["5-8", "2-11"]}, {"id": "5-4", "pillar": "p5", "num": 4, "title": "Fabian Strategy", "core": "When facing a stronger opponent on their turf, avoid decisive pitched battles—win through patience, attrition, friction, and letting time work for you.", "explain": "Named after Roman general Quintus Fabius Maximus, who refused to meet Hannibal head-on after devastating Roman defeats. Instead he shadowed Hannibal's army, harassed supply lines, and starved its momentum—earning mockery at first ('The Delayer') before saving Rome.", "wild": "Powerful in asymmetric competition: startups can outlast bloated giants by staying lean and serving overlooked niches; individuals outlast toxic drama by refusing to feed it attention and building strength quietly.", "trap": "Confusing disciplined patience with timid procrastination. Fabian strategy requires relentless active pressure—harassing the problem and improving your position—not merely stalling.", "links": ["5-6", "1-14"]}, {"id": "5-5", "pillar": "p5", "num": 5, "title": "The Printing Press", "core": "Dropping the cost of copying ideas by orders of magnitude breaks gatekeepers, ignites scientific compounding, and destabilizes old orders before new norms settle.", "explain": "Gutenberg's movable-type press (c. 1440) exploded European literacy, fueled the Renaissance and Scientific Revolution, and let reformers bypass church monopolies—yet it also fueled pamphlet wars, witch-hunt panics, and over a century of brutal religious conflict.", "wild": "Every major information-cost collapse—radio, internet, social media, AI generation—repeats the exact same arc: exhilarating democratization of knowledge alongside waves of misinformation, polarization, and gatekeeper panic.", "trap": "Expecting new communication tools to bring instant harmony. Frictionless distribution exposes society's existing cracks before institutions learn to adapt.", "links": ["5-18", "3-14"]}, {"id": "5-6", "pillar": "p5", "num": 6, "title": "Sun Tzu's The Art of War", "core": "The supreme skill is winning without exhausting yourself in direct collision—by choosing favorable terrain, reading incentives, and breaking resistance cleanly.", "explain": "Written ~2,500 years ago during China's Warring States period, Sun Tzu frames conflict through economics and psychology: protracted wars ruin even victors, deception beats brute force, and knowing both yourself and your adversary prevents blind disasters.", "wild": "Apply it to career pivots, negotiations, and business strategy: pick arenas where your strengths compound naturally, avoid ego-driven price wars, and keep strategic options quietly open until timing favors you.", "trap": "Treating everyday collaboration like warfare. Sun Tzu helps against real zero-sum rivals—using 'clever deception' inside healthy friendships or marriages just poisons trust.", "links": ["5-4", "5-7"]}, {"id": "5-7", "pillar": "p5", "num": 7, "title": "Machiavelli's The Prince", "core": "A blunt study of how political power is actually won and held—not how idealized textbooks wish leaders behaved.", "explain": "Writing in fractured Renaissance Italy (1513), Niccolò Machiavelli separated realpolitik from moral wishful thinking. He argued effective rulers must balance virtue with pragmatism, avoid being *hated* above all else, and adapt to shifting fortune rather than clinging to pure idealism.", "wild": "Read Machiavelli defensively as a 'literacy manual' for institutions: you'll spot flatterers, coalition shifts, and power plays inside big organizations early—without becoming cynical yourself.", "trap": "Caricaturing him as advising pure cruelty. He repeatedly noted that gratuitous cruelty backfires—durability requires legitimacy, competent allies, and avoiding public hatred.", "links": ["5-6", "3-18"]}, {"id": "5-8", "pillar": "p5", "num": 8, "title": "The Columbian Exchange", "core": "Reconnecting the Old and New Worlds after 1492 triggered the largest ecological swap of crops, animals, people, and diseases in human history.", "explain": "Potatoes, maize, tomatoes, and cacao crossed east—feeding population booms across Europe, Asia, and Africa. Horses, wheat, cattle, sugar, and devastating Old World pathogens (like smallpox) swept west—causing catastrophic demographic collapse across Indigenous Americas and fueling the transatlantic slave trade.", "wild": "Reminds you how deeply modern food, culture, and global inequality trace back to sudden biological connections. Every 'national dish' (Italian tomato sauce, Irish potatoes, Thai chilies) is surprisingly recent.", "trap": "Telling the story purely as triumphant exploration or tidy progress. It transformed global calories *and* inflicted unprecedented human devastation simultaneously.", "links": ["5-3", "5-19"]}, {"id": "5-9", "pillar": "p5", "num": 9, "title": "Thucydides Trap", "core": "When a rising power threatens to displace an established ruling power, structural fear and miscalculation push both toward collision—even if neither wants war.", "explain": "Named by Graham Allison after Greek historian Thucydides' account of Athens rising against Sparta, the tension doesn't require evil leaders. Status anxiety, alliance entanglement, and pride turn minor border sparks into runaway escalation.", "wild": "Watch for this dynamic in geopolitics, corporate rivalries (legacy giant vs. fast insurgent), and workplace transitions (outgoing veteran vs. ambitious successor). Cool heads, clear red lines, and shared win-win rules lower the heat.", "trap": "Treating war or collapse as inevitable destiny. Historical rivals have defused transitions peacefully when leaders managed ego, kept communication open, and avoided humiliation.", "links": ["2-1", "2-20"]}, {"id": "5-10", "pillar": "p5", "num": 10, "title": "Existentialism", "core": "Life hands you no pre-written script—you define your own meaning through the commitments you choose and the responsibility you take for them.", "explain": "Thinkers like Kierkegaard, Nietzsche, Sartre, Camus, and Simone de Beauvoir grappled with freedom and absurdity: 'Existence precedes essence.' Instead of waiting to 'discover' a fixed destiny, you forge identity through concrete action, courage, and authentic values.", "wild": "When feeling paralyzed by career options or the 'meaning' of a season, shift from asking 'What am I supposed to do?' to 'What trade-off and craft am I proud to commit to for the next three years?'", "trap": "Slipping into bleak nihilism ('nothing matters'). Existentialism says the exact opposite: because meaning isn't pre-packaged, your real choices matter intensely.", "links": ["5-1", "5-12"]}, {"id": "5-11", "pillar": "p5", "num": 11, "title": "The Dutch East India Company (VOC)", "core": "Founded in 1602, the VOC invented the modern public corporation—pooling vast private capital, limiting shareholder liability, and trading shares continuously.", "explain": "To fund risky spice voyages to Asia, Amsterdam merchants built the first permanent stock exchange and corporate ledger separating company assets from personal wealth. At its peak, the VOC held quasi-state powers—minting coins, signing treaties, waging war, and monopolizing brutal colonial trade.", "wild": "Shows the double edge of financial innovation: joint-stock capital unlocks massive long-horizon building (ships, rails, drugs, satellites), while unchecked corporate power paired with monopoly coercion causes severe harm without public accountability.", "trap": "Admiring its financial genius while forgetting the extractive violence behind its early returns. Modern corporate law exists precisely to harness pooling capital while stripping away private armies.", "links": ["2-15", "5-13"]}, {"id": "5-12", "pillar": "p5", "num": 12, "title": "Utilitarianism vs. Deontology", "core": "Two timeless ethical compasses: judge an act by its real-world consequences for well-being (Utilitarianism), or by whether the rule itself respects core duties and rights (Deontology).", "explain": "Utilitarians (Bentham, Mill) try to maximize total welfare and minimize suffering—even if trade-offs get uncomfortable. Deontologists (Kant) insist some duties and individual rights must never be violated as mere stepping stones, regardless of how neat the math looks.", "wild": "Whenever an ethical dilemma splits a room (AI safety, triage, privacy, whistleblowing), name which framework each side is arguing from. Real-world wisdom usually holds both lenses in tension—rights as guardrails, outcomes as direction.", "trap": "Pure utilitarian math rationalizing cruelty to minorities; or rigid deontology ignoring massive preventable harm because of a tiny technical rule.", "links": ["5-10", "5-1"]}, {"id": "5-13", "pillar": "p5", "num": 13, "title": "The Great Divergence", "core": "How Western Europe—once an economic backwater relative to Song China, India, and the Islamic world—leapt far ahead in wealth and power after ~1750.", "explain": "Historians point not to one magic trait, but to converging factors: accessible coal near industrial centers, competitive state fragmentation that sheltered dissent, Atlantic trade winds, property rights, scientific institutions, and capital markets reinforcing mechanized energy.", "wild": "Prevents flat cultural arrogance: global leadership shifts across centuries when energy sources, institutions, and trade geographies change. Today's 'obvious' winners rarely stay dominant without renewing openness and energy innovation.", "trap": "Reducing a massive historical shift to a single smug cause ('only culture' or 'only geography'). Multi-factor interaction explains why timing mattered so much.", "links": ["5-11", "5-5"]}, {"id": "5-14", "pillar": "p5", "num": 14, "title": "OODA Loop", "core": "Observe, Orient, Decide, Act—whoever cycles cleanly through reality faster than conditions shift usually holds the initiative.", "explain": "Created by fighter pilot and strategist John Boyd, the secret hinge isn't just raw speed—it's *Orient*: filtering raw observations accurately through mental models, culture, and fresh reality instead of stale scripts. Fast, accurate feedback loops overwhelm rigid, slow competitors.", "wild": "Apply it to projects, product launches, and crisis decisions: shorten your cycle time by gathering honest signals weekly, testing small reversible actions, and ruthlessly updating your orientation when reality surprises you.", "trap": "Equating OODA with frantic rushing. Moving fast with a warped 'Orient' step just speeds you straight into the wrong wall.", "links": ["1-20", "1-18"]}, {"id": "5-15", "pillar": "p5", "num": 15, "title": "The Library of Alexandria", "core": "A luminous ancient hub of collected knowledge whose gradual decline reminds us how fragile memory, archives, and institutions really are.", "explain": "Built under the Ptolemies in Egypt, the Library gathered hundreds of thousands of scrolls and brilliant minds (Eratosthenes measured Earth's circumference there). Rather than vanishing in one cinematic bonfire, it eroded slowly through funding cuts, civil wars, fires, and shifting priorities over centuries.", "wild": "Digital abundance doesn't guarantee permanence—link rot, closed platforms, decaying formats, and neglected institutions quietly erase knowledge too. Back up what you value and support open archival stewardship.", "trap": "Believing the neat myth that one single villain burned it all down in one night. Institutional decline is usually death by a thousand budget cuts and neglect.", "links": ["5-5", "1-15"]}, {"id": "5-16", "pillar": "p5", "num": 16, "title": "Taoism & Wu Wei", "core": "Align your effort with the natural grain of reality—acting with unforced responsiveness rather than burning out trying to muscle upstream.", "explain": "Rooted in the *Tao Te Ching* and *Zhuangzi*, *wu wei* translates loosely as 'effortless action' or 'non-forcing.' It's not sitting on the couch—it's the fluid mastery of a cook carving effortlessly around bones or a swimmer reading the current instead of fighting it.", "wild": "Notice where you are grinding desperately against friction: forcing a mismatched role, over-engineering a simple note system, or arguing someone into liking you. Step back, read the grain, and let leverage replace brute strain.", "trap": "Using *wu wei* to disguise laziness or avoidance of hard discipline. Effortless mastery usually arrives *after* years of attentive practice and clear-eyed observation.", "links": ["5-1", "1-20"]}, {"id": "5-17", "pillar": "p5", "num": 17, "title": "The Bretton Woods System", "core": "The 1944 global monetary bargain that pegged major currencies to the US dollar—and the dollar to gold—cementing the modern financial order.", "explain": "To prevent the beggar-thy-neighbor currency wars of the 1930s, 44 Allied nations designed the IMF, World Bank, and a dollar-anchored system. In 1971, surging costs and gold outflows pushed President Nixon to sever gold convertibility, ushering in today's floating fiat era—while leaving the US dollar as global reserve anchor.", "wild": "Explains why US interest-rate decisions immediately shake mortgages, currencies, and commodity prices from Tokyo to Toronto. Global trade still invoices heavily in dollars because deep, trusted reserve plumbing beats building alternatives.", "trap": "Assuming reserve-currency status lasts forever without fiscal credibility, rule of law, and open capital markets—or assuming it vanishes overnight at the first headline.", "links": ["2-6", "2-7"]}, {"id": "5-18", "pillar": "p5", "num": 18, "title": "Manufacturing consent & propaganda", "core": "Information ecosystems don't need crude censorship to steer public opinion—ownership, ad revenue, access, and outrage naturally filter what gets amplified.", "explain": "Popularized by Herman and Chomsky (and earlier Walter Lippmann), the concept shows how structural incentives—chasing clicks, pleasing advertisers, keeping elite source access, and framing shared threats—quietly narrow the range of 'acceptable' debate without any single smoke-filled room pulling strings.", "wild": "Practice disciplined media hygiene: follow who funds the outlet, read primary documents alongside commentary, sample thoughtful voices outside your bubble, and watch what stories receive *silence* rather than just spin.", "trap": "Sliding into paranoid dismissal of *all* journalism. Institutional bias exists everywhere—the cure is triangulation across independent sources, not retreating into rumor feeds.", "links": ["3-14", "5-5"]}, {"id": "5-19", "pillar": "p5", "num": 19, "title": "The Agricultural Revolution", "core": "Shifting from foraging to farming (~12,000 years ago) fed booming populations and built cities—while trading away personal free time, health, and equality.", "explain": "Taming wheat, rice, and livestock allowed food surpluses, permanent villages, writing, armies, and specialized crafts. Yet early skeletons show shorter heights, tougher labor, worse teeth, and epidemics leaping from livestock—making it humanity's greatest double-edged trade-off.", "wild": "Reminds you that massive civilizational leaps rarely deliver pure upgrades. Every big technology (cities, factories, smartphones) creates dazzling new abundance alongside hidden biological or social costs we have to actively manage.", "trap": "Romanticizing hunter-gatherer life as effortless paradise. Violence, infant mortality, and hunger were harsh too—both eras carried brutal trade-offs.", "links": ["4-8", "5-8"]}, {"id": "5-20", "pillar": "p5", "num": 20, "title": "Counterfactual history", "core": "Asking 'What if this one event had gone differently?' sharpens judgment by separating fragile accidents from deep, unavoidable forces.", "explain": "We suffer hindsight bias: once something happens, it feels predestined. Disciplined counterfactuals (testing plausible forks like a storm shifting or a treaty holding) reveal how much luck, timing, and individual choices steer history—and how wide the range of future possibilities actually is.", "wild": "Use counterfactuals in your own reviews: when a win or setback happens, ask 'How close was this to going the other way?' It keeps humility alive after lucky wins and stops panic after unlucky hits.", "trap": "Spinning wild sci-fi fantasy chains ten leaps past plausibility. Good counterfactuals tweak *one* realistic variable and trace only the immediate, well-grounded ripples.", "links": ["1-6", "1-17"]}], "scenarios": [{"id": "s1", "pillar": "p1", "prompt": "A city pays homeowners a cash bonus for every stray rat they turn in to reduce the infestation. Six months later, residents are quietly breeding rats in basements and total rat numbers hit a record high.", "correct": "1-10", "options": ["1-10", "1-13", "1-17", "1-15"], "explain": "This is the classic Cobra Effect: tying a reward to a dead-rat count instead of actual cleanliness incentivized people to farm the problem for cash."}, {"id": "s2", "pillar": "p1", "prompt": "You're evaluating a software rewrite that failed two years ago. Your boss says, 'We already spent $800k and 14 months—we can't stop now or that money is wasted!'", "correct": "1-13", "options": ["1-13", "1-16", "1-7", "1-8"], "explain": "Classic Sunk Cost Fallacy. Past spend is permanently gone; the only rational question is whether putting *additional* money and months in today beats alternative uses."}, {"id": "s3", "pillar": "p1", "prompt": "A new manager deletes an odd, manual weekly sign-off step because 'it looks pointless.' Three weeks later, duplicate invoices start going out to vendors—the exact mistake that step originally prevented.", "correct": "1-16", "options": ["1-16", "1-20", "1-12", "1-4"], "explain": "Chesterton's Fence: don't tear down an old rule or process until you understand the original problem it was built to prevent."}, {"id": "s4", "pillar": "p1", "prompt": "A social media founder only studies 5 famous college dropouts who built billion-dollar apps and concludes that dropping out is the fastest path to wealth.", "correct": "1-6", "options": ["1-6", "1-11", "1-19", "1-14"], "explain": "Survivorship Bias: examining only visible winners hides the massive silent cohort of dropouts who tried the exact same path and struggled."}, {"id": "s5", "pillar": "p1", "prompt": "A customer support team gets bonused purely on 'average call handle time under 3 minutes.' Calls get super short—because agents hang up or bounce tough issues back into the queue.", "correct": "1-11", "options": ["1-11", "1-1", "1-2", "1-9"], "explain": "Goodhart's Law: the moment call speed became the single target tied to pay, it stopped measuring actual customer service quality."}, {"id": "s6", "pillar": "p2", "prompt": "A popular highway corridor suffers gridlock every morning. The city adds two brand-new lanes in each direction. Within four years, rush-hour speeds are right back to crawling.", "correct": "2-19", "options": ["2-19", "2-16", "2-12", "2-8"], "explain": "Induced demand: widening roads temporarily lowers the time cost of driving, drawing new drivers, longer commutes, and shifted trips until congestion refills the space."}, {"id": "s7", "pillar": "p2", "prompt": "A real estate agent earns a flat 3% commission whether your house sells fast at $490k or sits two extra weeks to sell at $510k. That extra $20k only nets them ~$600—so they push you to take the low offer immediately.", "correct": "2-10", "options": ["2-10", "2-9", "2-4", "2-13"], "explain": "Principal-agent problem: the agent's personal payoff (fast deal closure) diverges from the principal's goal (maximizing net sale price)."}, {"id": "s8", "pillar": "p2", "prompt": "When a central bank injects huge new credit into financial markets, banks and large asset holders buy stocks and property at old prices before groceries and regular wages slowly rise a year later.", "correct": "2-7", "options": ["2-7", "2-15", "2-11", "2-2"], "explain": "Cantillon Effect: fresh money doesn't raise all prices simultaneously—the first recipients gain real purchasing power before downstream wages catch up."}, {"id": "s9", "pillar": "p2", "prompt": "A shopping site adds a pulsing countdown timer, pre-checks 'Add $14.99 travel protection,' and makes cancelling a monthly membership require calling support between 9am and 4pm.", "correct": "2-17", "options": ["2-17", "2-3", "2-18", "2-14"], "explain": "Dark patterns in UX: interface friction and manipulative framing deliberately steer users into choices that profit the company against their calm preference."}, {"id": "s10", "pillar": "p2", "prompt": "A venture fund invests in 30 startups. Fifteen fail completely, twelve return roughly break-even, and one massive breakout company generates 85% of the entire fund's profits.", "correct": "2-18", "options": ["2-18", "2-12", "2-8", "2-4"], "explain": "Venture capital power laws: in high-uncertainty innovation markets, one extreme outlier outweighs dozens of modest outcomes combined."}, {"id": "s11", "pillar": "p3", "prompt": "During a global product call, a Dutch engineer gives blunt bulleted critiques while a Japanese partner says 'We will consider that very carefully.' The engineer assumes the plan is approved; the partner meant 'no.'", "correct": "3-1", "options": ["3-1", "3-3", "3-9", "3-16"], "explain": "High-context vs. low-context communication (from Erin Meyer's The Culture Map): low-context cultures state meaning explicitly; high-context cultures encode refusal subtly to preserve harmony."}, {"id": "s12", "pillar": "p3", "prompt": "A coworker arrives 10 minutes late to a standup and you think, 'They're careless and disrespectful.' The next week *you* arrive 10 minutes late and think, 'Traffic and my doctor's call were totally out of my hands.'", "correct": "3-5", "options": ["3-5", "3-6", "3-11", "3-14"], "explain": "Fundamental attribution error: attributing others' slips to fixed character flaws while excusing our own slips via external circumstances."}, {"id": "s13", "pillar": "p3", "prompt": "A doctor tells one patient a surgery has a '90% survival rate' and another patient it has a '10% mortality rate.' The exact same odds trigger wildly different consent rates.", "correct": "3-10", "options": ["3-10", "3-15", "3-7", "3-18"], "explain": "Framing effects: identical underlying facts lead to opposite choices depending solely on whether the wording spotlights gains/survival or losses/risk."}, {"id": "s14", "pillar": "p3", "prompt": "A mediocre startup pitch becomes convincing solely because the presenter has crisp slides, designer glasses, a polished voice, and went to a famous university.", "correct": "3-6", "options": ["3-6", "3-9", "3-12", "3-13"], "explain": "The Halo Effect: one standout positive cue quietly inflates our perception of unrelated qualities like judgment, honesty, or execution rigor."}, {"id": "s15", "pillar": "p3", "prompt": "You can't fall asleep because your mind keeps looping over a half-finished presentation deck. You spend 2 minutes jotting down tomorrow's exact next slide—and suddenly your head clears.", "correct": "3-9", "options": ["3-9", "3-4", "3-19", "3-2"], "explain": "Zeigarnik Effect: unfinished open loops cling loudly to working memory until the brain feels the task is completed or safely captured externally."}, {"id": "s16", "pillar": "p4", "prompt": "You want to send a confidential contract to a stranger online without ever meeting beforehand to agree on a shared secret password.", "correct": "4-4", "options": ["4-4", "4-10", "4-7", "4-3"], "explain": "Public-key cryptography uses mathematically linked public/private keys so anyone can encrypt a message with your public key while only your private key can decrypt it."}, {"id": "s17", "pillar": "p4", "prompt": "A new vaccine slips a temporary lipid-wrapped genetic recipe into muscle cells so they briefly manufacture a harmless spike protein—training T-cells and B-cells without entering the cell nucleus or touching DNA.", "correct": "4-5", "options": ["4-5", "4-2", "4-6", "4-12"], "explain": "mRNA technology delivers transient protein-building instructions to ribosomes in the cytoplasm, safely priming adaptive immunity."}, {"id": "s18", "pillar": "p4", "prompt": "Two identical twins carry the exact same genome, yet after decades of different sleep, stress, diet, and smoking habits, noticeably different genes are switched 'loud' versus 'quiet.'", "correct": "4-6", "options": ["4-6", "4-2", "4-8", "4-9"], "explain": "Epigenetics acts like chemical dimmer switches above DNA—modulating gene expression without changing the underlying genetic letter sequence."}, {"id": "s19", "pillar": "p4", "prompt": "During a clinical trial, volunteers taking an inert sugar pill experience genuine, measurable pain drops after being told it's a powerful analgesic.", "correct": "4-12", "options": ["4-12", "4-1", "4-9", "4-11"], "explain": "Placebo effect: expectation triggers real neurochemical relief—exactly why double-blind controlled trials are mandatory to verify treatments."}, {"id": "s20", "pillar": "p5", "prompt": "A nimble challenger army realizes it cannot beat an undefeated superstar general in open battle—so it shadows his supply lines, refuses pitched fights, and wears him down over years.", "correct": "5-4", "options": ["5-4", "5-9", "5-14", "5-11"], "explain": "Fabian Strategy: against a stronger rival on their favored ground, patience, attrition, and disciplined refusal to fight on their terms win over time."}, {"id": "s21", "pillar": "p5", "prompt": "Two major powers drift toward confrontation—not necessarily because either craves war, but because the established leader fears losing primacy while the rising rival demands new respect.", "correct": "5-9", "options": ["5-9", "5-13", "5-17", "5-3"], "explain": "Thucydides Trap: structural tension between a ruling power and a rapidly ascending rival generates acute fear, pride, and escalation risk."}, {"id": "s22", "pillar": "p5", "prompt": "A team debates whether to violate one person's strict privacy right in order to produce a huge measurable benefit for 10,000 others.", "correct": "5-12", "options": ["5-12", "5-10", "5-1", "5-16"], "explain": "Utilitarianism vs. Deontology: outcome-maximizing welfare math (utilitarian) clashing directly with inviolable duties and rights (deontology)."}, {"id": "s23", "pillar": "p5", "prompt": "After a flight delay ruins a client meeting, you write down two columns: 'How I respond right now and rebook' vs. 'Weather and airline scheduling.' You drop all stress over the second column.", "correct": "5-1", "options": ["5-1", "5-7", "5-15", "5-20"], "explain": "Stoicism's core dichotomy of control: pour effort cleanly into your own judgments and actions while calmly releasing what lies outside your control."}, {"id": "s24", "pillar": "p5", "prompt": "A startup survives a turbulent market shift by observing fresh customer data every Monday, discarding stale assumptions immediately, testing tiny changes, and repeating faster than slow incumbents.", "correct": "5-14", "options": ["5-14", "5-2", "5-19", "5-18"], "explain": "OODA Loop (Observe, Orient, Decide, Act): accurately re-orienting to reality and cycling faster keeps the initiative inside shifting environments."}], "readingList": [{"pillar": "p1", "items": [{"title": "Poor Charlie's Almanack", "author": "Charles T. Munger", "type": "Book", "why": "The foundational latticework of mental models—inversion, incentives, circles of competence, and multidisciplinary judgment."}, {"title": "Thinking in Bets", "author": "Annie Duke", "type": "Book", "why": "Practical calibration for separating decision quality from luck using probabilities and pre-mortems."}, {"title": "The Knowledge Project", "author": "Shane Parrish", "type": "Podcast", "why": "Sharp long-form conversations on decision-making, second-order effects, and avoiding preventable errors."}]}, {"pillar": "p2", "items": [{"title": "Prisoners of Geography", "author": "Tim Marshall", "type": "Book (from your list)", "why": "Your handwritten note on Supply Chain Chokepoints (written \"Prisoner of Geography\"): how physical geography constrains nations and trade.", "fromImage": true}, {"title": "How an Economy Grows and Why It Crashes", "author": "Peter Schiff & Andrew J. Schiff", "type": "Book (from your list)", "why": "Your handwritten note on Fiat Currency & Inflation: an accessible island fable on savings, credit, and money supply.", "fromImage": true}, {"title": "Chip War", "author": "Chris Miller", "type": "Book", "why": "Brings semiconductor chokepoints, ASML, TSMC, and modern industrial geopolitics into sharp focus."}]}, {"pillar": "p3", "items": [{"title": "The Culture Map", "author": "Erin Meyer", "type": "Book (from your list)", "why": "Your handwritten note on High- vs. Low-Context Cultures: 8 practical scales for reading global rooms, feedback, and hierarchy.", "fromImage": true}, {"title": "Thinking, Fast and Slow", "author": "Daniel Kahneman", "type": "Book", "why": "Landmark breakdown of loss aversion, framing, heuristics, regression to the mean, and cognitive biases."}, {"title": "Never Split the Difference", "author": "Chris Voss", "type": "Book", "why": "Field-tested playbook for active listening, tactical mirroring, and calibrating tense negotiations."}]}, {"pillar": "p4", "items": [{"title": "The Code Breaker", "author": "Walter Isaacson", "type": "Book", "why": "Accessible story of CRISPR gene editing, RNA biology, and the ethics of rewriting living code."}, {"title": "3Blue1Brown: But what is a GPT?", "author": "Grant Sanderson", "type": "Video Series", "why": "The clearest visual intuition on the internet for Transformers, attention layers, and Large Language Models."}, {"title": "The Code Book", "author": "Simon Singh", "type": "Book", "why": "Demystifies public-key cryptography and digital security from ancient ciphers to modern HTTPS."}]}, {"pillar": "p5", "items": [{"title": "Meditations", "author": "Marcus Aurelius (Gregory Hays trans.)", "type": "Book", "why": "Short, direct personal journal entries applying Stoicism to stress, duty, mortality, and self-command."}, {"title": "1177 B.C.: The Year Civilization Collapsed", "author": "Eric H. Cline", "type": "Book", "why": "Vivid detective story explaining the Late Bronze Age Collapse as a tightly coupled systems cascade."}, {"title": "Destined for War", "author": "Graham Allison", "type": "Book", "why": "Examines 16 historical cases of the Thucydides Trap between rising and ruling powers."}]}], "roadmap": [{"week": 1, "pillar": "p1", "theme": "Clear Judgment Foundations", "ids": ["1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-7", "1-8"], "note": "Spot downstream effects, avoid ruin first, and check base rates before acting."}, {"week": 2, "pillar": "p1", "theme": "Incentives & Blind Spots", "ids": ["1-9", "1-10", "1-11", "1-12", "1-13", "1-14", "1-15", "1-16"], "note": "See where metrics rot, rules backfire, and past costs distort choices."}, {"week": 3, "pillar": "p1", "theme": "Buffers, Systems & Coordination", "ids": ["1-17", "1-18", "1-19", "1-20", "2-1", "2-2", "2-3", "2-4"], "note": "Finish Pillar 1 and bridge straight into incentives, networks, and capture."}, {"week": 4, "pillar": "p2", "theme": "Geography, Money & Trade", "ids": ["2-5", "2-6", "2-7", "2-8", "2-9", "2-10", "2-11", "2-12"], "note": "Pair 2.5 and 2.6 with your first two handwritten book notes."}, {"week": 5, "pillar": "p2", "theme": "Compounding & Modern Chokes", "ids": ["2-13", "2-14", "2-15", "2-16", "2-17", "2-18", "2-19", "2-20"], "note": "Finish Pillar 2—from dark patterns in UX to semiconductor geopolitics."}, {"week": 6, "pillar": "p3", "theme": "Culture, Bias & First Impressions", "ids": ["3-1", "3-2", "3-3", "3-4", "3-5", "3-6", "3-7", "3-8"], "note": "Pair 3.1 with Erin Meyer's The Culture Map and notice mimetic pulls."}, {"week": 7, "pillar": "p3", "theme": "Persuasion, Listening & Energy", "ids": ["3-9", "3-10", "3-11", "3-12", "3-13", "3-14", "3-15", "3-16"], "note": "Practice mirroring and NVC phrasing in one real conversation this week."}, {"week": 8, "pillar": "p3", "theme": "Stories, Status & Brain Wiring", "ids": ["3-17", "3-18", "3-19", "4-1", "4-2", "4-3", "4-4"], "note": "Wrap Pillar 3 and step into neuroplasticity, CRISPR, LLMs, and crypto."}, {"week": 9, "pillar": "p4", "theme": "Biology, Physics & Earth", "ids": ["4-5", "4-6", "4-7", "4-8", "4-9", "4-10", "4-11", "4-12"], "note": "Complete Pillar 4—mRNA, epigenetics, quantum limits, GPS, and placebos."}, {"week": 10, "pillar": "p5", "theme": "Antiquity, Trade & Power", "ids": ["5-1", "5-2", "5-3", "5-4", "5-5", "5-6", "5-7"], "note": "Pair Stoic self-command with how connected civilizations rise and fray."}, {"week": 11, "pillar": "p5", "theme": "Global Shifts & Ethics", "ids": ["5-8", "5-9", "5-10", "5-11", "5-12", "5-13", "5-14"], "note": "Trace the Columbian Exchange, VOC, Thucydides Trap, and ethical lenses."}, {"week": 12, "pillar": "p5", "theme": "Archives, Flow & Narrative", "ids": ["5-15", "5-16", "5-17", "5-18", "5-19", "5-20"], "note": "Finish all 91 concepts and celebrate with a full mixed Scenario Drill."}]};
+
+    // --- State & Storage ---
+    const STORAGE_KEY = "field_guide_91_state_v1";
+    const defaultState = {
+      mastery: {},        // { "1-1": "fluent" | "learning" }
+      notes: {},          // { "1-1": "my personal note..." }
+      completedWeeks: [], // [1, 2, ...]
+      streak: { count: 0, lastDate: null },
+      scenarioStats: { answered: 0, correct: 0, bestPct: 0 }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone ? structuredClone(defaultState) : JSON.parse(JSON.stringify(defaultState));
+        const parsed = JSON.parse(raw);
+        return {
+          mastery: parsed.mastery && typeof parsed.mastery === "object" ? parsed.mastery : {},
+          notes: parsed.notes && typeof parsed.notes === "object" ? parsed.notes : {},
+          completedWeeks: Array.isArray(parsed.completedWeeks) ? parsed.completedWeeks : [],
+          streak: parsed.streak && typeof parsed.streak === "object" ? parsed.streak : { count: 0, lastDate: null },
+          scenarioStats: parsed.scenarioStats && typeof parsed.scenarioStats === "object" ? parsed.scenarioStats : { answered: 0, correct: 0, bestPct: 0 }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* Ignore storage quota/sandbox restrictions */ }
+    }
+
+    let state = loadState();
+
+    // Runtime UI state
+    let activeTab = "overview";
+    let detailConceptId = null;
+    let filters = {
+      pillar: "all",
+      status: "all",
+      search: "",
+      bookOnly: false,
+      weekIds: null,
+      weekNum: null
+    };
+    let fcState = {
+      pillar: "all",
+      status: "unmastered", // unmastered | all | learning | fluent
+      weekIds: null,
+      weekNum: null,
+      deck: [],
+      index: 0,
+      flipped: false,
+      showHint: false,
+      shuffled: false,
+      sessionDone: false,
+      sessionRated: 0
+    };
+    let quizState = {
+      pillar: "all",
+      length: "8", // "8" | "all"
+      questions: [],
+      index: 0,
+      selected: null,
+      score: 0,
+      finished: false,
+      started: false
+    };
+
+    // Quick lookup maps
+    const pillarMap = Object.fromEntries(APP_DATA.pillars.map(p => [p.id, p]));
+    const conceptMap = Object.fromEntries(APP_DATA.concepts.map(c => [c.id, c]));
+
+    function getStatus(id) {
+      return state.mastery[id] || "unseen";
+    }
+
+    function touchStreak() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.streak.lastDate === today) return;
+      if (state.streak.lastDate) {
+        const prev = new Date(state.streak.lastDate + "T00:00:00");
+        const curr = new Date(today + "T00:00:00");
+        const diffDays = Math.round((curr - prev) / 86400000);
+        if (diffDays === 1) {
+          state.streak.count = (state.streak.count || 0) + 1;
+        } else {
+          state.streak.count = 1;
+        }
+      } else {
+        state.streak.count = 1;
+      }
+      state.streak.lastDate = today;
+    }
+
+    function setStatus(id, status, opts = {}) {
+      if (status === "unseen") {
+        delete state.mastery[id];
+      } else {
+        state.mastery[id] = status;
+        touchStreak();
+      }
+      saveState();
+      updateHeaderProgress();
+      if (!opts.silent) {
+        const label = status === "fluent" ? "Marked Fluent" : status === "learning" ? "Marked Learning" : "Reset to Unseen";
+        showToast(`${conceptMap[id].title} — ${label}`);
+      }
+    }
+
+    function cycleStatus(id) {
+      const curr = getStatus(id);
+      const next = curr === "unseen" ? "learning" : curr === "learning" ? "fluent" : "unseen";
+      setStatus(id, next);
+      return next;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0", "translate-y-2");
+      el.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.classList.add("opacity-0", "translate-y-2");
+        el.classList.remove("opacity-100", "translate-y-0");
+      }, 2100);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function getCounts() {
+      let fluent = 0, learning = 0;
+      for (const c of APP_DATA.concepts) {
+        const s = getStatus(c.id);
+        if (s === "fluent") fluent++;
+        else if (s === "learning") learning++;
+      }
+      const total = APP_DATA.concepts.length;
+      const unseen = total - fluent - learning;
+      const pct = total ? Math.round((fluent / total) * 100) : 0;
+      return { total, fluent, learning, unseen, pct };
+    }
+
+    function getPillarCounts(pid) {
+      const items = APP_DATA.concepts.filter(c => c.pillar === pid);
+      let fluent = 0, learning = 0;
+      for (const c of items) {
+        const s = getStatus(c.id);
+        if (s === "fluent") fluent++;
+        else if (s === "learning") learning++;
+      }
+      const total = items.length;
+      const pct = total ? Math.round((fluent / total) * 100) : 0;
+      return { total, fluent, learning, unseen: total - fluent - learning, pct };
+    }
+
+    function updateHeaderProgress() {
+      const { pct } = getCounts();
+      const pctEl = document.getElementById("headerPct");
+      const barEl = document.getElementById("headerBar");
+      if (pctEl) pctEl.textContent = pct + "%";
+      if (barEl) barEl.style.width = pct + "%";
+    }
+
+    function updateTabHighlight() {
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const isActive = btn.dataset.tab === activeTab;
+        if (isActive) {
+          btn.className = "nav-tab px-3 py-1.5 rounded-lg text-sm font-semibold transition-colors whitespace-nowrap bg-[#1F1D1A] text-[#FAF7F0] shadow-sm";
+        } else {
+          btn.className = "nav-tab px-3 py-1.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap text-[#665F55] hover:bg-[#EFEAE0] hover:text-[#1F1D1A]";
+        }
+      });
+    }
+
+    function statusBadgeHtml(status) {
+      if (status === "fluent") {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#E5F2EC] text-[#22503F] border border-[#C3E0D3]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#2B5B4B]"></span>Fluent
+        </span>`;
+      }
+      if (status === "learning") {
+        return `<span class="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#FDF2DF] text-[#8F5914] border border-[#EED3A7]">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#C07A1C]"></span>Learning
+        </span>`;
+      }
+      return `<span class="inline-flex items-center gap-1 text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#F3EFE6] text-[#665F55] border border-[#E6DFD3]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#BFB6A7]"></span>Unseen
+      </span>`;
+    }
+
+    function formatCodeNum(c) {
+      const p = pillarMap[c.pillar];
+      return `${p.num}.${String(c.num).padStart(2, "0")}`;
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      updateTabHighlight();
+      if (tab === "flashcards" && fcState.deck.length === 0) {
+        buildFlashcardDeck();
+      }
+      if (tab === "scenarios" && !quizState.started) {
+        // ready screen shown
+      }
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function getNext3ToLearn() {
+      // Prioritize in-progress learning items first, then unseen balanced across pillars starting with book notes
+      const learning = APP_DATA.concepts.filter(c => getStatus(c.id) === "learning");
+      const bookUnseen = APP_DATA.concepts.filter(c => c.bookNote && getStatus(c.id) === "unseen");
+      const otherUnseen = APP_DATA.concepts.filter(c => !c.bookNote && getStatus(c.id) === "unseen");
+
+      const picks = [];
+      const seen = new Set();
+      const add = (c) => {
+        if (c && !seen.has(c.id) && picks.length < 3) {
+          seen.add(c.id);
+          picks.push(c);
+        }
+      };
+      for (const c of learning) add(c);
+      for (const c of bookUnseen) add(c);
+      for (const c of otherUnseen) add(c);
+      // Fallback if all 91 are fluent
+      if (picks.length < 3) {
+        for (const c of APP_DATA.concepts) add(c);
+      }
+      return picks;
+    }
+
+    // ================= VIEW 1: OVERVIEW =================
+    function renderOverview() {
+      const { total, fluent, learning, unseen, pct } = getCounts();
+      const learningPct = Math.round((learning / total) * 100);
+      const next3 = getNext3ToLearn();
+      const bookConcepts = APP_DATA.concepts.filter(c => c.bookNote);
+
+      return `
+        <div class="space-y-8 animate-fade-up">
+          <!-- Hero Card -->
+          <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="max-w-2xl space-y-3">
+                <div class="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B44D2D]">
+                  <span>Personal Field Guide</span>
+                  <span class="w-1 h-1 rounded-full bg-[#B44D2D]"></span>
+                  <span>91 Verified Concepts · 5 Pillars</span>
+                </div>
+                <h1 class="font-serif-display text-3xl sm:text-4xl font-bold tracking-tight leading-tight text-[#1F1D1A]">
+                  How to fare in a fair and complex world.
+                </h1>
+                <p class="text-[15px] text-[#5C554B] leading-relaxed">
+                  An active-recall study studio built directly from your 5 handwritten lists. Move from passive recognition to real-world fluency through flashcards, situational drills, cross-linked mental models, and a paced 12-week roadmap.
+                </p>
+                <div class="flex flex-wrap items-center gap-2.5 pt-2">
+                  <button id="ovStartFlash" class="px-4 py-2.5 rounded-xl bg-[#1F1D1A] text-[#FAF7F0] text-sm font-semibold hover:bg-[#3A352E] transition-colors shadow-sm inline-flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 10 20 0"/></svg>
+                    Practice Flashcards
+                  </button>
+                  <button id="ovStartQuiz" class="px-4 py-2.5 rounded-xl bg-[#B44D2D] text-white text-sm font-semibold hover:bg-[#9B4024] transition-colors shadow-sm inline-flex items-center gap-2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
+                    Run Scenario Drill
+                  </button>
+                  <button id="ovBrowseAll" class="px-4 py-2.5 rounded-xl border border-[#D5CBB9] bg-[#FAF7F0] text-[#1F1D1A] text-sm font-medium hover:bg-[#EFEAE0] transition-colors">
+                    Browse All 91
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mastery Stats Tile -->
+              <div class="lg:w-80 shrink-0 bg-[#FAF7F0] border border-[#E6DFD3] rounded-xl p-5 space-y-4">
+                <div class="flex items-end justify-between">
+                  <div>
+                    <div class="text-xs font-medium text-[#665F55] uppercase tracking-wider">Overall Mastery</div>
+                    <div class="font-serif-display text-4xl font-bold tabular-nums leading-none mt-1">${pct}%</div>
+                  </div>
+                  <div class="text-right">
+                    <div class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-[#FFFDF9] border border-[#E6DFD3]">
+                      <span class="text-[#B44D2D]">🔥</span>
+                      <span class="tabular-nums">${state.streak.count || 0}</span> day streak
+                    </div>
+                  </div>
+                </div>
+                <div class="h-2.5 rounded-full bg-[#E6DFD3] overflow-hidden flex">
+                  <div class="h-full bg-[#2B5B4B] transition-all duration-500" style="width:${pct}%"></div>
+                  <div class="h-full bg-[#C07A1C] transition-all duration-500" style="width:${learningPct}%"></div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 text-center pt-1">
+                  <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-lg py-2">
+                    <div class="text-lg font-bold text-[#2B5B4B] tabular-nums">${fluent}</div>
+                    <div class="text-[11px] text-[#665F55]">Fluent</div>
+                  </div>
+                  <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-lg py-2">
+                    <div class="text-lg font-bold text-[#9C6419] tabular-nums">${learning}</div>
+                    <div class="text-[11px] text-[#665F55]">Learning</div>
+                  </div>
+                  <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-lg py-2">
+                    <div class="text-lg font-bold text-[#665F55] tabular-nums">${unseen}</div>
+                    <div class="text-[11px] text-[#665F55]">Unseen</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Next 3 to Learn -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="font-serif-display text-xl font-bold tracking-tight">Next 3 to Learn</h2>
+              <button id="ovRoadmapJump" class="text-xs font-semibold text-[#665F55] hover:text-[#1F1D1A] transition-colors">View 12-week roadmap →</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${next3.map(c => {
+                const p = pillarMap[c.pillar];
+                return `
+                  <button data-open-concept="${c.id}" class="text-left bg-[#FFFDF9] border border-[#E6DFD3] hover:border-[#C7BBA6] rounded-xl p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3 group">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:${p.soft}; color:${p.color}; border:1px solid ${p.border};">
+                          ${formatCodeNum(c)} · ${escapeHtml(p.short)}
+                        </span>
+                        ${statusBadgeHtml(getStatus(c.id))}
+                      </div>
+                      <h3 class="font-serif-display text-lg font-bold leading-snug group-hover:text-[#B44D2D] transition-colors">${escapeHtml(c.title)}</h3>
+                      <p class="text-xs text-[#5C554B] leading-relaxed">${escapeHtml(c.core)}</p>
+                    </div>
+                    <div class="flex items-center justify-between text-[11px] font-medium text-[#665F55] pt-1 border-t border-[#F0EAE0]">
+                      <span>${c.bookNote ? "📖 Includes handwritten book note" : "Tap to study full entry"}</span>
+                      <span class="group-hover:translate-x-0.5 transition-transform">→</span>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- 5 Pillars Grid -->
+          <div class="space-y-3">
+            <h2 class="font-serif-display text-xl font-bold tracking-tight">The 5 Pillars</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${APP_DATA.pillars.map(p => {
+                const pc = getPillarCounts(p.id);
+                const lPct = Math.round((pc.learning / pc.total) * 100);
+                return `
+                  <button data-jump-pillar="${p.id}" class="text-left bg-[#FFFDF9] border border-[#E6DFD3] hover:border-[#C7BBA6] rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group">
+                    <div class="h-1.5 w-full" style="background:${p.color};"></div>
+                    <div class="p-5 flex-1 flex flex-col justify-between gap-4 w-full">
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between">
+                          <span class="text-[11px] font-semibold uppercase tracking-wider" style="color:${p.color};">Pillar ${p.num}</span>
+                          <span class="text-xs font-medium text-[#665F55] tabular-nums">${pc.total} concepts</span>
+                        </div>
+                        <h3 class="font-serif-display text-lg font-bold leading-snug group-hover:underline decoration-[#D5CBB9] underline-offset-4">${escapeHtml(p.title)}</h3>
+                        <p class="text-xs text-[#665F55] leading-relaxed">${escapeHtml(p.description)}</p>
+                      </div>
+                      <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-[11px]">
+                          <span class="font-semibold text-[#1F1D1A] tabular-nums">${pc.fluent}/${pc.total} fluent</span>
+                          <span class="text-[#665F55] tabular-nums">${pc.pct}%</span>
+                        </div>
+                        <div class="h-2 rounded-full bg-[#EFEAE0] overflow-hidden flex">
+                          <div class="h-full transition-all duration-500" style="width:${pc.pct}%; background:${p.color};"></div>
+                          <div class="h-full bg-[#C07A1C]/50 transition-all duration-500" style="width:${lPct}%;"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+
+              <!-- Book Notes Spotlight Tile -->
+              <div class="bg-[#FBF4E8] border border-[#E8D5B7] rounded-xl p-5 flex flex-col justify-between gap-4">
+                <div class="space-y-2">
+                  <div class="text-[11px] font-semibold uppercase tracking-wider text-[#9C6419]">From Your Sheets</div>
+                  <h3 class="font-serif-display text-lg font-bold text-[#1F1D1A]">3 Handwritten Book Notes</h3>
+                  <ul class="space-y-1.5 text-xs text-[#544A3D]">
+                    ${bookConcepts.map(c => `
+                      <li>
+                        <button data-open-concept="${c.id}" class="text-left hover:underline font-medium">
+                          <span class="font-semibold text-[#9C6419]">${formatCodeNum(c)}</span> ${escapeHtml(c.bookNote.title)} <span class="text-[#665F55]">— ${escapeHtml(c.bookNote.author)}</span>
+                        </button>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+                <button id="ovBookNotesBtn" class="w-full py-2 rounded-lg bg-[#FFFDF9] border border-[#DEC7A0] text-xs font-semibold text-[#8A5613] hover:bg-[#F7ECDA] transition-colors">
+                  See Essential Reading &amp; Roadmap →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer utility -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#E6DFD3] text-xs text-[#665F55]">
+            <span>All mastery ratings, personal notes, streaks, and quiz scores save automatically in your browser.</span>
+            <button id="ovResetBtn" class="text-[#B44D2D] hover:underline font-medium">Reset progress</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= VIEW 2: LIBRARY (BROWSE & FILTER) =================
+    function getFilteredConcepts() {
+      const q = filters.search.trim().toLowerCase();
+      return APP_DATA.concepts.filter(c => {
+        if (filters.weekIds && !filters.weekIds.includes(c.id)) return false;
+        if (filters.pillar !== "all" && c.pillar !== filters.pillar) return false;
+        if (filters.status !== "all" && getStatus(c.id) !== filters.status) return false;
+        if (filters.bookOnly && !c.bookNote) return false;
+        if (q) {
+          const hay = [
+            c.title, c.core, c.explain, c.wild, c.trap,
+            c.bookNote ? (c.bookNote.title + " " + c.bookNote.author + " " + c.bookNote.exactOnImage) : ""
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderLibrary() {
+      const list = getFilteredConcepts();
+      const hasActiveFilters = filters.pillar !== "all" || filters.status !== "all" || filters.search.trim() !== "" || filters.bookOnly || filters.weekIds;
+
+      return `
+        <div class="space-y-5 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight">Concept Library</h1>
+              <p class="text-sm text-[#665F55]">All 91 concepts organized faithfully across your 5 handwritten pillars. Click any card for depth, traps, and cross-links.</p>
+            </div>
+            <div class="text-sm font-medium text-[#665F55] tabular-nums shrink-0">
+              Showing <span class="text-[#1F1D1A] font-semibold">${list.length}</span> of 91
+            </div>
+          </div>
+
+          <!-- Filter Toolbar -->
+          <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-4 shadow-sm space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <div class="relative flex-1">
+                <svg class="absolute left-3 top-1/2 -translate-y-1/2 text-[#857D71]" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input id="libSearch" type="text" value="${escapeHtml(filters.search)}" placeholder="Search concepts, mechanisms, books, or real-world uses..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F1D1A]/15 focus:bg-white transition-all" />
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${["all", "unseen", "learning", "fluent"].map(st => {
+                  const active = filters.status === st;
+                  const labels = { all: "All Status", unseen: "Unseen", learning: "Learning", fluent: "Fluent" };
+                  return `<button data-filter-status="${st}" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${active ? "bg-[#1F1D1A] text-[#FAF7F0] border-[#1F1D1A]" : "bg-[#FAF7F0] text-[#5C554B] border-[#E6DFD3] hover:bg-[#EFEAE0]"}">${labels[st]}</button>`;
+                }).join("")}
+                <button id="libBookOnly" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${filters.bookOnly ? "bg-[#9C6419] text-white border-[#9C6419]" : "bg-[#FBF4E8] text-[#8A5613] border-[#E8D5B7] hover:bg-[#F5E6CC]"}">📖 Book Notes (3)</button>
+              </div>
+            </div>
+
+            <!-- Pillar Pills -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#F0EAE0]">
+              <button data-filter-pillar="all" class="px-3 py-1 rounded-full text-xs font-semibold transition-colors ${filters.pillar === "all" && !filters.weekIds ? "bg-[#1F1D1A] text-[#FAF7F0]" : "bg-[#F3EFE6] text-[#5C554B] hover:bg-[#E6DFD3]"}">All Pillars (91)</button>
+              ${APP_DATA.pillars.map(p => {
+                const active = filters.pillar === p.id && !filters.weekIds;
+                return `<button data-filter-pillar="${p.id}" class="px-3 py-1 rounded-full text-xs font-semibold transition-colors border" style="${active ? `background:${p.color}; color:#FFF; border-color:${p.color};` : `background:${p.soft}; color:${p.color}; border-color:${p.border};`}">${p.num}. ${escapeHtml(p.short)} (${p.count})</button>`;
+              }).join("")}
+              ${filters.weekNum ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1F1D1A] text-[#FAF7F0]">Week ${filters.weekNum} focus <button id="clearWeekFilter" class="ml-0.5 hover:text-[#F5B09B]" aria-label="Clear week filter">×</button></span>` : ""}
+              ${hasActiveFilters ? `<button id="libResetFilters" class="ml-auto text-xs font-semibold text-[#B44D2D] hover:underline px-2">Reset filters</button>` : ""}
+            </div>
+          </div>
+
+          <!-- Cards Grid -->
+          ${list.length === 0 ? `
+            <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-12 text-center space-y-3">
+              <p class="font-serif-display text-xl font-bold">No matching concepts</p>
+              <p class="text-sm text-[#665F55]">Try widening your search or clearing one of your active filters.</p>
+              <button id="emptyResetFilters" class="px-4 py-2 rounded-xl bg-[#1F1D1A] text-[#FAF7F0] text-sm font-semibold">Show all 91 concepts</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${list.map(c => {
+                const p = pillarMap[c.pillar];
+                const st = getStatus(c.id);
+                const hasNote = Boolean(state.notes[c.id] && state.notes[c.id].trim());
+                return `
+                  <article class="bg-[#FFFDF9] border border-[#E6DFD3] hover:border-[#C7BBA6] rounded-xl shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group">
+                    <button data-open-concept="${c.id}" class="text-left p-5 flex-1 flex flex-col gap-2.5 focus:outline-none">
+                      <div class="flex items-center justify-between gap-2 w-full">
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full" style="background:${p.soft}; color:${p.color}; border:1px solid ${p.border};">
+                          ${formatCodeNum(c)} · ${escapeHtml(p.short)}
+                        </span>
+                        <div class="flex items-center gap-1.5">
+                          ${c.bookNote ? `<span title="Includes book note from your list" class="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#FBF4E8] text-[#9C6419] border border-[#E8D5B7]">Book</span>` : ""}
+                          ${hasNote ? `<span title="You added a personal note" class="text-[11px] text-[#665F55]">✎</span>` : ""}
+                        </div>
+                      </div>
+                      <h3 class="font-serif-display text-[17px] font-bold leading-snug text-[#1F1D1A] group-hover:text-[#B44D2D] transition-colors">${escapeHtml(c.title)}</h3>
+                      <p class="text-[13px] text-[#5C554B] leading-relaxed">${escapeHtml(c.core)}</p>
+                    </button>
+                    <div class="px-5 py-2.5 border-t border-[#F0EAE0] bg-[#FAF7F0]/55 flex items-center justify-between">
+                      <button data-cycle-status="${c.id}" title="Click to cycle status: Unseen → Learning → Fluent" class="hover:opacity-80 transition-opacity focus:outline-none">
+                        ${statusBadgeHtml(st)}
+                      </button>
+                      <button data-open-concept="${c.id}" class="text-[11px] font-semibold text-[#665F55] hover:text-[#1F1D1A] transition-colors">Study →</button>
+                    </div>
+                  </article>
+                `;
+              }).join("")}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // ================= VIEW 3: FLASHCARDS =================
+    function buildFlashcardDeck() {
+      let pool = APP_DATA.concepts.filter(c => {
+        if (fcState.weekIds && !fcState.weekIds.includes(c.id)) return false;
+        if (fcState.pillar !== "all" && c.pillar !== fcState.pillar) return false;
+        const st = getStatus(c.id);
+        if (fcState.status === "unmastered" && st === "fluent") return false;
+        if (fcState.status === "learning" && st !== "learning") return false;
+        if (fcState.status === "fluent" && st !== "fluent") return false;
+        return true;
+      });
+      if (fcState.shuffled) {
+        pool = [...pool];
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+      }
+      fcState.deck = pool.map(c => c.id);
+      fcState.index = 0;
+      fcState.flipped = false;
+      fcState.showHint = false;
+      fcState.sessionDone = false;
+      fcState.sessionRated = 0;
+    }
+
+    function renderFlashcards() {
+      const deckLen = fcState.deck.length;
+      const current = deckLen > 0 && !fcState.sessionDone ? conceptMap[fcState.deck[fcState.index]] : null;
+      const progressPct = deckLen > 0 ? Math.round(((fcState.sessionDone ? deckLen : fcState.index) / deckLen) * 100) : 0;
+
+      return `
+        <div class="max-w-3xl mx-auto space-y-5 animate-fade-up">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+            <div>
+              <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight">Active Recall Flashcards</h1>
+              <p class="text-sm text-[#665F55]">Recall the core idea and one real-world use before flipping. Keyboard: <kbd class="px-1.5 py-0.5 rounded border border-[#D5CBB9] bg-[#FFFDF9] text-[11px]">Space</kbd> flip · <kbd class="px-1.5 py-0.5 rounded border border-[#D5CBB9] bg-[#FFFDF9] text-[11px]">1</kbd><kbd class="px-1.5 py-0.5 rounded border border-[#D5CBB9] bg-[#FFFDF9] text-[11px]">2</kbd><kbd class="px-1.5 py-0.5 rounded border border-[#D5CBB9] bg-[#FFFDF9] text-[11px]">3</kbd> rate.</p>
+            </div>
+            ${fcState.weekNum ? `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#1F1D1A] text-[#FAF7F0] self-start">Week ${fcState.weekNum} deck <button id="fcClearWeek" class="ml-0.5 hover:text-[#F5B09B]">×</button></span>` : ""}
+          </div>
+
+          <!-- Controls -->
+          <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-2.5">
+            <select id="fcPillar" class="px-3 py-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-xs font-semibold focus:outline-none">
+              <option value="all" ${fcState.pillar === "all" ? "selected" : ""}>All Pillars</option>
+              ${APP_DATA.pillars.map(p => `<option value="${p.id}" ${fcState.pillar === p.id ? "selected" : ""}>${p.num}. ${escapeHtml(p.short)}</option>`).join("")}
+            </select>
+            <select id="fcStatus" class="px-3 py-2 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-xs font-semibold focus:outline-none">
+              <option value="unmastered" ${fcState.status === "unmastered" ? "selected" : ""}>Unmastered Only</option>
+              <option value="all" ${fcState.status === "all" ? "selected" : ""}>All Cards</option>
+              <option value="learning" ${fcState.status === "learning" ? "selected" : ""}>Learning Only</option>
+              <option value="fluent" ${fcState.status === "fluent" ? "selected" : ""}>Fluent Review</option>
+            </select>
+            <button id="fcShuffle" class="px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${fcState.shuffled ? "bg-[#1F1D1A] text-[#FAF7F0] border-[#1F1D1A]" : "bg-[#FAF7F0] text-[#5C554B] border-[#E6DFD3] hover:bg-[#EFEAE0]"}">
+              Shuffle ${fcState.shuffled ? "On" : "Off"}
+            </button>
+            <button id="fcRestart" class="px-3 py-2 rounded-xl text-xs font-semibold border border-[#E6DFD3] bg-[#FAF7F0] text-[#5C554B] hover:bg-[#EFEAE0] transition-colors ml-auto">
+              Restart Deck
+            </button>
+          </div>
+
+          ${deckLen === 0 ? `
+            <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-12 text-center space-y-3">
+              <div class="text-3xl">✨</div>
+              <h2 class="font-serif-display text-2xl font-bold">Nothing left in this filter</h2>
+              <p class="text-sm text-[#665F55]">You've cleared every card matching this selection. Switch to "All Cards" or another pillar to keep reviewing.</p>
+              <button id="fcShowAllBtn" class="px-4 py-2 rounded-xl bg-[#1F1D1A] text-[#FAF7F0] text-sm font-semibold">Load All Cards</button>
+            </div>
+          ` : fcState.sessionDone ? `
+            <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-10 text-center space-y-4 shadow-sm">
+              <div class="text-3xl">🎯</div>
+              <h2 class="font-serif-display text-2xl font-bold">Session Complete</h2>
+              <p class="text-sm text-[#5C554B] max-w-md mx-auto">You worked through <strong>${fcState.sessionRated}</strong> ratings in this deck. Ready to test yourself on real-world situations next?</p>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                <button id="fcRestartDone" class="px-4 py-2.5 rounded-xl border border-[#D5CBB9] bg-[#FAF7F0] text-sm font-semibold hover:bg-[#EFEAE0]">Review Deck Again</button>
+                <button id="fcToScenarios" class="px-4 py-2.5 rounded-xl bg-[#B44D2D] text-white text-sm font-semibold hover:bg-[#9B4024]">Try Scenario Drill →</button>
+              </div>
+            </div>
+          ` : (() => {
+            const p = pillarMap[current.pillar];
+            return `
+              <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs text-[#665F55] font-medium">
+                  <span class="tabular-nums">Card <strong class="text-[#1F1D1A]">${fcState.index + 1}</strong> of ${deckLen}</span>
+                  <span>${statusBadgeHtml(getStatus(current.id))}</span>
+                </div>
+                <div class="h-2 rounded-full bg-[#E6DFD3] overflow-hidden">
+                  <div class="h-full transition-all duration-300" style="width:${progressPct}%; background:${p.color};"></div>
+                </div>
+              </div>
+
+              <!-- Flip Card -->
+              <div class="flip-scene">
+                <div id="fcCard" class="flip-card ${fcState.flipped ? "is-flipped" : ""}">
+                  <!-- Front -->
+                  <div class="flip-face bg-[#FFFDF9] border border-[#E6DFD3] shadow-md p-7 sm:p-10 flex flex-col justify-between" style="border-top: 5px solid ${p.color};">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:${p.soft}; color:${p.color}; border:1px solid ${p.border};">
+                        ${formatCodeNum(current)} · ${escapeHtml(p.title)}
+                      </span>
+                      ${current.bookNote ? `<span class="text-xs font-semibold px-2 py-0.5 rounded bg-[#FBF4E8] text-[#9C6419] border border-[#E8D5B7]">📖 Book Note</span>` : ""}
+                    </div>
+                    <div class="py-8 text-center space-y-4">
+                      <h2 class="font-serif-display text-3xl sm:text-4xl font-bold leading-tight text-[#1F1D1A]">${escapeHtml(current.title)}</h2>
+                      <p class="text-sm text-[#7A7266]">Pause and explain in one sentence: how does it work, and where do you see it in real life?</p>
+                      ${fcState.showHint ? `
+                        <div class="max-w-lg mx-auto bg-[#FAF7F0] border border-[#E6DFD3] rounded-xl p-3 text-xs text-[#5C554B] leading-relaxed">
+                          <span class="font-semibold text-[#1F1D1A]">Cue:</span> ${escapeHtml(current.wild.split(".")[0])}.
+                        </div>
+                      ` : ""}
+                    </div>
+                    <div class="flex items-center justify-between gap-3 pt-4 border-t border-[#F0EAE0] text-xs">
+                      <button id="fcHintBtn" class="font-semibold text-[#665F55] hover:text-[#1F1D1A] transition-colors">${fcState.showHint ? "Hide cue" : "Show real-world cue"}</button>
+                      <span class="font-semibold text-[#B44D2D]">Click card or press Space to reveal →</span>
+                    </div>
+                  </div>
+
+                  <!-- Back -->
+                  <div class="flip-face flip-back bg-[#FFFDF9] border border-[#E6DFD3] shadow-md p-6 sm:p-8 flex flex-col justify-between gap-4" style="border-top: 5px solid ${p.color};">
+                    <div class="space-y-4">
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-serif-display text-xl font-bold">${escapeHtml(current.title)}</h3>
+                        <button id="fcOpenFull" class="text-xs font-semibold text-[#B44D2D] hover:underline shrink-0">Full entry ↗</button>
+                      </div>
+                      <div class="p-3.5 rounded-xl text-sm font-medium leading-relaxed text-[#1F1D1A]" style="background:${p.soft}; border:1px solid ${p.border};">
+                        ${escapeHtml(current.core)}
+                      </div>
+                      <div class="space-y-2.5 text-[13px] leading-relaxed text-[#3E3A34]">
+                        <p><strong class="text-[#1F1D1A]">In the wild:</strong> ${escapeHtml(current.wild)}</p>
+                        <p><strong class="text-[#9C6419]">Watch out for:</strong> ${escapeHtml(current.trap)}</p>
+                        ${current.bookNote ? `<p class="text-xs bg-[#FBF4E8] border border-[#E8D5B7] rounded-lg px-3 py-2 text-[#784A0F]"><strong>Book Note:</strong> ${escapeHtml(current.bookNote.title)} (${escapeHtml(current.bookNote.author)})</p>` : ""}
+                      </div>
+                    </div>
+                    <div class="text-[11px] text-[#7A7266] text-right pt-2 border-t border-[#F0EAE0]">Click card to flip back</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Rating Bar -->
+              <div class="grid grid-cols-3 gap-3 pt-1">
+                <button data-fc-rate="again" class="py-3 px-4 rounded-xl border border-[#E8C5BA] bg-[#FBF1EC] hover:bg-[#F5E2D9] text-[#8F371D] text-sm font-semibold transition-colors flex flex-col items-center leading-tight gap-0.5">
+                  <span>Again</span>
+                  <span class="text-[10px] font-normal opacity-80">Re-queue (1)</span>
+                </button>
+                <button data-fc-rate="learning" class="py-3 px-4 rounded-xl border border-[#EED3A7] bg-[#FDF2DF] hover:bg-[#F7E5C4] text-[#8F5914] text-sm font-semibold transition-colors flex flex-col items-center leading-tight gap-0.5">
+                  <span>Learning</span>
+                  <span class="text-[10px] font-normal opacity-80">Keep practicing (2)</span>
+                </button>
+                <button data-fc-rate="fluent" class="py-3 px-4 rounded-xl border border-[#C3E0D3] bg-[#E5F2EC] hover:bg-[#D2E8DD] text-[#22503F] text-sm font-semibold transition-colors flex flex-col items-center leading-tight gap-0.5">
+                  <span>Fluent</span>
+                  <span class="text-[10px] font-normal opacity-80">Got it cold (3)</span>
+                </button>
+              </div>
+            `;
+          })()}
+        </div>
+      `;
+    }
+
+    function rateCurrentFlashcard(rating) {
+      if (fcState.sessionDone || fcState.deck.length === 0) return;
+      const cid = fcState.deck[fcState.index];
+      fcState.sessionRated++;
+      if (rating === "again") {
+        setStatus(cid, "learning", { silent: true });
+        // Re-insert 2-3 spots ahead so user gets another rep soon
+        const reinsertAt = Math.min(fcState.deck.length, fcState.index + 3);
+        fcState.deck.splice(reinsertAt, 0, cid);
+        showToast("Re-queued for another rep");
+      } else if (rating === "learning") {
+        setStatus(cid, "learning", { silent: true });
+        showToast("Saved as Learning");
+      } else if (rating === "fluent") {
+        setStatus(cid, "fluent", { silent: true });
+        showToast("Marked Fluent ✓");
+      }
+      fcState.flipped = false;
+      fcState.showHint = false;
+      if (fcState.index + 1 >= fcState.deck.length) {
+        fcState.sessionDone = true;
+      } else {
+        fcState.index++;
+      }
+      render();
+    }
+
+    // ================= VIEW 4: SCENARIO DRILL =================
+    function startScenarioQuiz() {
+      let pool = APP_DATA.scenarios.filter(s => quizState.pillar === "all" || s.pillar === quizState.pillar);
+      // Shuffle questions
+      pool = [...pool];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      if (quizState.length === "8" && pool.length > 8) {
+        pool = pool.slice(0, 8);
+      }
+      // Shuffle each question's options
+      quizState.questions = pool.map(q => {
+        const opts = [...q.options];
+        for (let i = opts.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [opts[i], opts[j]] = [opts[j], opts[i]];
+        }
+        return { ...q, options: opts };
+      });
+      quizState.index = 0;
+      quizState.selected = null;
+      quizState.score = 0;
+      quizState.finished = false;
+      quizState.started = true;
+      render();
+    }
+
+    function renderScenarios() {
+      if (!quizState.started) {
+        return `
+          <div class="max-w-2xl mx-auto space-y-6 animate-fade-up">
+            <div class="space-y-2 text-center pt-2">
+              <div class="text-xs font-semibold uppercase tracking-widest text-[#B44D2D]">Applied Practice</div>
+              <h1 class="font-serif-display text-3xl sm:text-4xl font-bold tracking-tight">Real-World Scenario Drill</h1>
+              <p class="text-sm text-[#5C554B] max-w-lg mx-auto leading-relaxed">
+                Don't just memorize names—diagnose everyday situations across work, money, news, geopolitics, and relationships.
+              </p>
+            </div>
+
+            <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-6 sm:p-8 shadow-sm space-y-5">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="quizPillar" class="text-xs font-semibold uppercase tracking-wider text-[#665F55]">Focus Pillar</label>
+                  <select id="quizPillar" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-sm font-medium focus:outline-none">
+                    <option value="all" ${quizState.pillar === "all" ? "selected" : ""}>All Pillars (Mixed — ${APP_DATA.scenarios.length} scenarios)</option>
+                    ${APP_DATA.pillars.map(p => {
+                      const cnt = APP_DATA.scenarios.filter(s => s.pillar === p.id).length;
+                      return `<option value="${p.id}" ${quizState.pillar === p.id ? "selected" : ""}>${p.num}. ${escapeHtml(p.short)} (${cnt} scenarios)</option>`;
+                    }).join("")}
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="quizLength" class="text-xs font-semibold uppercase tracking-wider text-[#665F55]">Session Length</label>
+                  <select id="quizLength" class="w-full px-3.5 py-2.5 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-sm font-medium focus:outline-none">
+                    <option value="8" ${quizState.length === "8" ? "selected" : ""}>Quick Drill (up to 8 questions)</option>
+                    <option value="all" ${quizState.length === "all" ? "selected" : ""}>Full Set (all matching)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button id="quizStartBtn" class="w-full py-3 rounded-xl bg-[#B44D2D] text-white font-semibold text-sm hover:bg-[#9B4024] transition-colors shadow-sm">
+                Start Scenario Drill →
+              </button>
+
+              ${state.scenarioStats.answered > 0 ? `
+                <div class="grid grid-cols-3 gap-3 pt-4 border-t border-[#F0EAE0] text-center">
+                  <div>
+                    <div class="text-lg font-bold tabular-nums">${state.scenarioStats.answered}</div>
+                    <div class="text-[11px] text-[#665F55]">Total Answered</div>
+                  </div>
+                  <div>
+                    <div class="text-lg font-bold text-[#2B5B4B] tabular-nums">${Math.round((state.scenarioStats.correct / state.scenarioStats.answered) * 100)}%</div>
+                    <div class="text-[11px] text-[#665F55]">Lifetime Accuracy</div>
+                  </div>
+                  <div>
+                    <div class="text-lg font-bold text-[#B44D2D] tabular-nums">${state.scenarioStats.bestPct}%</div>
+                    <div class="text-[11px] text-[#665F55]">Best Run</div>
+                  </div>
+                </div>
+              ` : ""}
+            </div>
+          </div>
+        `;
+      }
+
+      if (quizState.finished) {
+        const pct = Math.round((quizState.score / quizState.questions.length) * 100);
+        return `
+          <div class="max-w-xl mx-auto bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-8 sm:p-10 text-center shadow-sm space-y-5 animate-fade-up">
+            <div class="text-4xl">${pct >= 80 ? "🏆" : pct >= 55 ? "📈" : "🧭"}</div>
+            <div class="space-y-1">
+              <div class="text-xs font-semibold uppercase tracking-widest text-[#665F55]">Drill Complete</div>
+              <h2 class="font-serif-display text-3xl font-bold tabular-nums">${quizState.score} / ${quizState.questions.length} (${pct}%)</h2>
+            </div>
+            <p class="text-sm text-[#5C554B] leading-relaxed">
+              ${pct >= 80 ? "Sharp pattern recognition. You're connecting real-world situations directly to the right mental model." : "Every miss is useful calibration. Jump into Flashcards on the pillars that tripped you up and run another pass."}
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+              <button id="quizConfigBtn" class="px-4 py-2.5 rounded-xl border border-[#D5CBB9] bg-[#FAF7F0] text-sm font-semibold hover:bg-[#EFEAE0]">Change Pillar</button>
+              <button id="quizRetryBtn" class="px-4 py-2.5 rounded-xl bg-[#B44D2D] text-white text-sm font-semibold hover:bg-[#9B4024]">Run Again</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const q = quizState.questions[quizState.index];
+      const answered = quizState.selected !== null;
+      const isCorrect = answered && quizState.selected === q.correct;
+      const p = pillarMap[q.pillar];
+      const progressPct = Math.round(((quizState.index + (answered ? 1 : 0)) / quizState.questions.length) * 100);
+
+      return `
+        <div class="max-w-2xl mx-auto space-y-5 animate-fade-up">
+          <div class="flex items-center justify-between text-xs text-[#665F55] font-medium">
+            <span class="tabular-nums">Scenario <strong class="text-[#1F1D1A]">${quizState.index + 1}</strong> of ${quizState.questions.length}</span>
+            <div class="flex items-center gap-3">
+              <span class="tabular-nums">Score: <strong class="text-[#2B5B4B]">${quizState.score}</strong></span>
+              <button id="quizQuitBtn" class="hover:text-[#1F1D1A] underline">Exit</button>
+            </div>
+          </div>
+          <div class="h-2 rounded-full bg-[#E6DFD3] overflow-hidden">
+            <div class="h-full bg-[#B44D2D] transition-all duration-300" style="width:${progressPct}%"></div>
+          </div>
+
+          <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div class="space-y-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full" style="background:${p.soft}; color:${p.color}; border:1px solid ${p.border};">
+                ${escapeHtml(p.short)}
+              </span>
+              <h2 class="font-serif-display text-xl sm:text-[22px] font-bold leading-snug text-[#1F1D1A] pt-1">
+                ${escapeHtml(q.prompt)}
+              </h2>
+              <p class="text-xs text-[#7A7266]">Which mental model best explains what's happening here?</p>
+            </div>
+
+            <div class="space-y-2.5">
+              ${q.options.map(oid => {
+                const optConcept = conceptMap[oid];
+                let cls = "border-[#E6DFD3] bg-[#FAF7F0] hover:bg-[#EFEAE0] text-[#1F1D1A]";
+                if (answered) {
+                  if (oid === q.correct) {
+                    cls = "border-[#2B5B4B] bg-[#E5F2EC] text-[#1A3D30] font-semibold";
+                  } else if (oid === quizState.selected) {
+                    cls = "border-[#B44D2D] bg-[#FBF1EC] text-[#8F371D]";
+                  } else {
+                    cls = "border-[#EFEAE0] bg-[#FAF7F0]/60 text-[#857D71]";
+                  }
+                }
+                return `
+                  <button data-quiz-opt="${oid}" ${answered ? "disabled" : ""} class="w-full text-left px-4 py-3.5 rounded-xl border text-sm transition-all flex items-center justify-between gap-3 ${cls}">
+                    <span>${escapeHtml(optConcept.title)}</span>
+                    ${answered && oid === q.correct ? `<span class="text-[#2B5B4B] text-xs font-bold shrink-0">✓ Best match</span>` : ""}
+                    ${answered && oid === quizState.selected && oid !== q.correct ? `<span class="text-[#B44D2D] text-xs font-bold shrink-0">✗ Your pick</span>` : ""}
+                  </button>
+                `;
+              }).join("")}
+            </div>
+
+            ${answered ? `
+              <div class="rounded-xl p-4 sm:p-5 border space-y-3 ${isCorrect ? "bg-[#E5F2EC]/70 border-[#C3E0D3]" : "bg-[#FBF1EC]/70 border-[#E9CFC5]"}">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
+                  <div class="text-sm font-bold ${isCorrect ? "text-[#22503F]" : "text-[#8F371D]"}">
+                    ${isCorrect ? "Spot on!" : `Not quite — it's ${escapeHtml(conceptMap[q.correct].title)}`}
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button data-open-concept="${q.correct}" class="text-xs font-semibold underline text-[#1F1D1A]">Open full entry</button>
+                    ${getStatus(q.correct) !== "fluent" ? `<button data-quiz-mark-fluent="${q.correct}" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-[#2B5B4B] text-white hover:bg-[#204639]">Mark Fluent</button>` : ""}
+                  </div>
+                </div>
+                <p class="text-[13px] text-[#3E3A34] leading-relaxed">${escapeHtml(q.explain)}</p>
+              </div>
+              <div class="flex justify-end">
+                <button id="quizNextBtn" class="px-5 py-2.5 rounded-xl bg-[#1F1D1A] text-[#FAF7F0] text-sm font-semibold hover:bg-[#3A352E] transition-colors">
+                  ${quizState.index + 1 >= quizState.questions.length ? "See Results →" : "Next Scenario →"}
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= VIEW 5: GUIDE (READING & 12-WEEK ROADMAP) =================
+    function renderGuide() {
+      const bookConcepts = APP_DATA.concepts.filter(c => c.bookNote);
+      const weeksDone = state.completedWeeks.length;
+
+      return `
+        <div class="space-y-8 animate-fade-up">
+          <div>
+            <h1 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight">Essential Reading &amp; 12-Week Roadmap</h1>
+            <p class="text-sm text-[#665F55]">High-leverage books paired to each pillar, plus a realistic ~7–8 concept/week pace so you actually retain what you learn.</p>
+          </div>
+
+          <!-- Highlighted 3 Book Notes from Screenshots -->
+          <div class="bg-[#FBF4E8] border border-[#E8D5B7] rounded-2xl p-6 space-y-4">
+            <div class="space-y-1">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-[#9C6419]">Preserved From Your Handwritten Sheets</div>
+              <h2 class="font-serif-display text-xl font-bold text-[#1F1D1A]">Your 3 Original Book Notes</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${bookConcepts.map(c => {
+                const p = pillarMap[c.pillar];
+                return `
+                  <button data-open-concept="${c.id}" class="text-left bg-[#FFFDF9] border border-[#E8D5B7] hover:border-[#C9A66E] rounded-xl p-4 shadow-sm transition-all flex flex-col justify-between gap-2.5">
+                    <div class="space-y-1.5">
+                      <div class="text-[11px] font-semibold" style="color:${p.color};">${formatCodeNum(c)} · ${escapeHtml(c.title)}</div>
+                      <h3 class="font-serif-display text-base font-bold leading-snug">${escapeHtml(c.bookNote.title)}</h3>
+                      <div class="text-xs font-medium text-[#665F55]">${escapeHtml(c.bookNote.author)}</div>
+                      <p class="text-xs text-[#544A3D] leading-relaxed pt-1">${escapeHtml(c.bookNote.note)}</p>
+                    </div>
+                    <div class="text-[11px] font-mono text-[#9C6419] bg-[#FAF4E8] px-2 py-1 rounded border border-[#EFE0C7]">
+                      Image note: “${escapeHtml(c.bookNote.exactOnImage)}”
+                    </div>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- 12-Week Pacing Roadmap -->
+          <div class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <h2 class="font-serif-display text-xl font-bold">12-Week Pacing Roadmap</h2>
+                <p class="text-xs text-[#665F55]">6 to 8 concepts per week (~15 min/day). Check off a week when you've flashed and applied its concepts.</p>
+              </div>
+              <span class="text-xs font-semibold px-3 py-1 rounded-full bg-[#FFFDF9] border border-[#E6DFD3] tabular-nums self-start">${weeksDone} / 12 weeks complete</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${APP_DATA.roadmap.map(w => {
+                const p = pillarMap[w.pillar];
+                const isDone = state.completedWeeks.includes(w.week);
+                const fluentInWeek = w.ids.filter(id => getStatus(id) === "fluent").length;
+                return `
+                  <div class="bg-[#FFFDF9] border ${isDone ? "border-[#B8D6C8] bg-[#F6FBF8]" : "border-[#E6DFD3]"} rounded-xl p-5 shadow-sm space-y-3">
+                    <div class="flex items-start justify-between gap-3">
+                      <div class="space-y-1">
+                        <div class="flex items-center gap-2">
+                          <span class="text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded" style="background:${p.soft}; color:${p.color};">Week ${w.week}</span>
+                          <span class="text-xs text-[#665F55] tabular-nums">${fluentInWeek}/${w.ids.length} fluent</span>
+                        </div>
+                        <h3 class="font-serif-display text-lg font-bold leading-snug">${escapeHtml(w.theme)}</h3>
+                      </div>
+                      <button data-toggle-week="${w.week}" class="shrink-0 w-7 h-7 rounded-lg border flex items-center justify-center transition-colors ${isDone ? "bg-[#2B5B4B] border-[#2B5B4B] text-white" : "bg-[#FAF7F0] border-[#D5CBB9] text-transparent hover:border-[#2B5B4B]"}" aria-label="Mark week ${w.week} complete">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                      </button>
+                    </div>
+                    <p class="text-xs text-[#5C554B] leading-relaxed">${escapeHtml(w.note)}</p>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${w.ids.map(id => {
+                        const c = conceptMap[id];
+                        const st = getStatus(id);
+                        return `<button data-open-concept="${id}" class="text-[11px] px-2 py-1 rounded-md border transition-colors ${st === "fluent" ? "bg-[#E5F2EC] border-[#C3E0D3] text-[#22503F]" : st === "learning" ? "bg-[#FDF2DF] border-[#EED3A7] text-[#8F5914]" : "bg-[#FAF7F0] border-[#E6DFD3] text-[#4E4840] hover:border-[#C7BBA6]"}">${escapeHtml(c.title.split("(")[0].trim())}</button>`;
+                      }).join("")}
+                    </div>
+                    <div class="flex items-center gap-3 pt-2 border-t border-[#F0EAE0] text-xs font-semibold">
+                      <button data-week-browse="${w.week}" class="text-[#1F1D1A] hover:text-[#B44D2D] transition-colors">Browse Week ${w.week} →</button>
+                      <button data-week-flash="${w.week}" class="text-[#665F55] hover:text-[#1F1D1A] transition-colors">Flashcard Deck →</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <!-- Essential Reading & Media by Pillar -->
+          <div class="space-y-4">
+            <h2 class="font-serif-display text-xl font-bold">Essential Reading &amp; Media by Pillar</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${APP_DATA.readingList.map(group => {
+                const p = pillarMap[group.pillar];
+                return `
+                  <div class="bg-[#FFFDF9] border border-[#E6DFD3] rounded-xl overflow-hidden shadow-sm">
+                    <div class="px-5 py-3 border-b border-[#E6DFD3] flex items-center justify-between" style="background:${p.soft};">
+                      <h3 class="font-serif-display font-bold text-base" style="color:${p.color};">${p.num}. ${escapeHtml(p.title)}</h3>
+                    </div>
+                    <ul class="divide-y divide-[#F0EAE0]">
+                      ${group.items.map(item => `
+                        <li class="p-4 space-y-1">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="font-semibold text-sm text-[#1F1D1A]">${escapeHtml(item.title)}</div>
+                            <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full shrink-0 ${item.fromImage ? "bg-[#FBF4E8] text-[#9C6419] border border-[#E8D5B7]" : "bg-[#F3EFE6] text-[#665F55]"}">${escapeHtml(item.type)}</span>
+                          </div>
+                          <div class="text-xs text-[#665F55]">${escapeHtml(item.author)}</div>
+                          <p class="text-xs text-[#4E4840] leading-relaxed pt-0.5">${escapeHtml(item.why)}</p>
+                        </li>
+                      `).join("")}
+                    </ul>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ================= DETAIL DRAWER =================
+    function openConceptModal(id) {
+      const c = conceptMap[id];
+      if (!c) return;
+      detailConceptId = id;
+      const p = pillarMap[c.pillar];
+      const st = getStatus(id);
+      const userNote = state.notes[id] || "";
+
+      document.getElementById("detailMeta").innerHTML = `
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full" style="background:${p.soft}; color:${p.color}; border:1px solid ${p.border};">
+          ${formatCodeNum(c)} · ${escapeHtml(p.title)}
+        </span>
+      `;
+
+      document.getElementById("detailBody").innerHTML = `
+        <div class="space-y-2">
+          <h2 class="font-serif-display text-2xl sm:text-3xl font-bold tracking-tight leading-tight">${escapeHtml(c.title)}</h2>
+          <div class="flex flex-wrap items-center gap-2 pt-2">
+            <span class="text-xs font-medium text-[#665F55] mr-1">Mastery:</span>
+            ${["unseen", "learning", "fluent"].map(s => {
+              const active = st === s;
+              const style = active
+                ? (s === "fluent" ? "bg-[#2B5B4B] text-white border-[#2B5B4B]"
+                  : s === "learning" ? "bg-[#C07A1C] text-white border-[#C07A1C]"
+                  : "bg-[#1F1D1A] text-[#FAF7F0] border-[#1F1D1A]")
+                : "bg-[#FAF7F0] text-[#5C554B] border-[#E6DFD3] hover:bg-[#EFEAE0]";
+              const lbl = s === "fluent" ? "Fluent" : s === "learning" ? "Learning" : "Unseen";
+              return `<button data-detail-rate="${s}" class="px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${style}">${lbl}</button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <!-- Core Idea -->
+        <div class="p-4 sm:p-5 rounded-xl border leading-relaxed font-medium text-[15px] text-[#1F1D1A]" style="background:${p.soft}; border-color:${p.border};">
+          <div class="text-[11px] font-bold uppercase tracking-wider mb-1.5" style="color:${p.color};">Core Idea</div>
+          ${escapeHtml(c.core)}
+        </div>
+
+        ${c.bookNote ? `
+          <div class="p-4 rounded-xl bg-[#FBF4E8] border border-[#E8D5B7] space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-[#9C6419]">📖 Book Note From Your Handwritten List</div>
+            <div class="font-serif-display font-bold text-base text-[#1F1D1A]">${escapeHtml(c.bookNote.title)} <span class="font-sans font-normal text-xs text-[#665F55]">by ${escapeHtml(c.bookNote.author)}</span></div>
+            <p class="text-xs text-[#544A3D] leading-relaxed">${escapeHtml(c.bookNote.note)}</p>
+          </div>
+        ` : ""}
+
+        <div class="space-y-4">
+          <section class="space-y-1.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#665F55]">How It Actually Works</h3>
+            <p class="text-sm text-[#2E2B26] leading-relaxed">${escapeHtml(c.explain)}</p>
+          </section>
+
+          <section class="space-y-1.5 bg-[#F5F2EB] border border-[#E6DFD3] rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#2B5B4B]">In the Wild / How to Use It</h3>
+            <p class="text-sm text-[#2E2B26] leading-relaxed">${escapeHtml(c.wild)}</p>
+          </section>
+
+          <section class="space-y-1.5 bg-[#FBF1EC]/70 border border-[#EED8CE] rounded-xl p-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#B44D2D]">Watch Out For</h3>
+            <p class="text-sm text-[#2E2B26] leading-relaxed">${escapeHtml(c.trap)}</p>
+          </section>
+        </div>
+
+        <!-- Connected Concepts -->
+        <section class="space-y-2 pt-2 border-t border-[#F0EAE0]">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#665F55]">Connected Concepts</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${c.links.map(lid => {
+              const lc = conceptMap[lid];
+              const lp = pillarMap[lc.pillar];
+              return `
+                <button data-detail-link="${lid}" class="text-left p-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] hover:bg-white hover:border-[#C7BBA6] transition-all">
+                  <div class="text-[10px] font-semibold uppercase tracking-wider" style="color:${lp.color};">${formatCodeNum(lc)} · ${escapeHtml(lp.short)}</div>
+                  <div class="font-serif-display font-bold text-sm leading-snug mt-0.5">${escapeHtml(lc.title)}</div>
+                </button>
+              `;
+            }).join("")}
+          </div>
+        </section>
+
+        <!-- Personal Field Note -->
+        <section class="space-y-2 pt-2 border-t border-[#F0EAE0]">
+          <div class="flex items-center justify-between">
+            <label for="detailNoteInput" class="text-xs font-bold uppercase tracking-wider text-[#665F55]">Your Field Note</label>
+            <span id="detailNoteSaved" class="text-[11px] text-[#2B5B4B] opacity-0 transition-opacity">Saved</span>
+          </div>
+          <textarea id="detailNoteInput" rows="3" placeholder="Jot a personal example from work, money, news, or life so it sticks..." class="w-full p-3 rounded-xl border border-[#E6DFD3] bg-[#FAF7F0] text-sm focus:outline-none focus:ring-2 focus:ring-[#1F1D1A]/15 focus:bg-white resize-y">${escapeHtml(userNote)}</textarea>
+        </section>
+      `;
+
+      document.getElementById("detailOverlay").classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+
+      // Attach modal listeners
+      document.querySelectorAll("[data-detail-rate]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setStatus(id, btn.dataset.detailRate);
+          openConceptModal(id);
+          render();
+        });
+      });
+      document.querySelectorAll("[data-detail-link]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          openConceptModal(btn.dataset.detailLink);
+        });
+      });
+      const noteEl = document.getElementById("detailNoteInput");
+      const savedEl = document.getElementById("detailNoteSaved");
+      noteEl.addEventListener("input", () => {
+        state.notes[id] = noteEl.value;
+        saveState();
+        savedEl.classList.remove("opacity-0");
+        clearTimeout(window.__noteTimer);
+        window.__noteTimer = setTimeout(() => savedEl.classList.add("opacity-0"), 1200);
+      });
+    }
+
+    function closeConceptModal() {
+      detailConceptId = null;
+      document.getElementById("detailOverlay").classList.add("hidden");
+      document.body.style.overflow = "";
+      render();
+    }
+
+    function stepConceptModal(delta) {
+      if (!detailConceptId) return;
+      const idx = APP_DATA.concepts.findIndex(c => c.id === detailConceptId);
+      if (idx === -1) return;
+      const nextIdx = (idx + delta + APP_DATA.concepts.length) % APP_DATA.concepts.length;
+      openConceptModal(APP_DATA.concepts[nextIdx].id);
+    }
+
+    // ================= MASTER RENDER & EVENT BINDING =================
+    function render() {
+      const root = document.getElementById("viewRoot");
+      if (activeTab === "overview") root.innerHTML = renderOverview();
+      else if (activeTab === "library") root.innerHTML = renderLibrary();
+      else if (activeTab === "flashcards") root.innerHTML = renderFlashcards();
+      else if (activeTab === "scenarios") root.innerHTML = renderScenarios();
+      else if (activeTab === "guide") root.innerHTML = renderGuide();
+
+      bindViewEvents();
+      updateHeaderProgress();
+    }
+
+    function bindViewEvents() {
+      // Global concept openers
+      document.querySelectorAll("[data-open-concept]").forEach(el => {
+        el.addEventListener("click", (e) => {
+          e.stopPropagation();
+          openConceptModal(el.dataset.openConcept);
+        });
+      });
+
+      // Overview events
+      const ovFlash = document.getElementById("ovStartFlash");
+      if (ovFlash) ovFlash.addEventListener("click", () => {
+        fcState.pillar = "all"; fcState.status = "unmastered"; fcState.weekIds = null; fcState.weekNum = null;
+        buildFlashcardDeck(); switchTab("flashcards");
+      });
+      const ovQuiz = document.getElementById("ovStartQuiz");
+      if (ovQuiz) ovQuiz.addEventListener("click", () => {
+        quizState.started = false; switchTab("scenarios");
+      });
+      const ovBrowse = document.getElementById("ovBrowseAll");
+      if (ovBrowse) ovBrowse.addEventListener("click", () => {
+        filters = { pillar: "all", status: "all", search: "", bookOnly: false, weekIds: null, weekNum: null };
+        switchTab("library");
+      });
+      const ovRoadmap = document.getElementById("ovRoadmapJump");
+      if (ovRoadmap) ovRoadmap.addEventListener("click", () => switchTab("guide"));
+      const ovBooks = document.getElementById("ovBookNotesBtn");
+      if (ovBooks) ovBooks.addEventListener("click", () => switchTab("guide"));
+      document.querySelectorAll("[data-jump-pillar]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          filters = { pillar: btn.dataset.jumpPillar, status: "all", search: "", bookOnly: false, weekIds: null, weekNum: null };
+          switchTab("library");
+        });
+      });
+      const ovReset = document.getElementById("ovResetBtn");
+      if (ovReset) ovReset.addEventListener("click", openResetModal);
+
+      // Library events
+      const libSearch = document.getElementById("libSearch");
+      if (libSearch) {
+        libSearch.addEventListener("input", (e) => {
+          filters.search = e.target.value;
+          const pos = e.target.selectionStart;
+          render();
+          const newInput = document.getElementById("libSearch");
+          if (newInput) {
+            newInput.focus();
+            newInput.setSelectionRange(pos, pos);
+          }
+        });
+      }
+      document.querySelectorAll("[data-filter-pillar]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          filters.pillar = btn.dataset.filterPillar;
+          filters.weekIds = null; filters.weekNum = null;
+          render();
+        });
+      });
+      document.querySelectorAll("[data-filter-status]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          filters.status = btn.dataset.filterStatus;
+          render();
+        });
+      });
+      const libBookOnly = document.getElementById("libBookOnly");
+      if (libBookOnly) libBookOnly.addEventListener("click", () => {
+        filters.bookOnly = !filters.bookOnly;
+        render();
+      });
+      const clearWeek = document.getElementById("clearWeekFilter");
+      if (clearWeek) clearWeek.addEventListener("click", () => {
+        filters.weekIds = null; filters.weekNum = null;
+        render();
+      });
+      ["libResetFilters", "emptyResetFilters"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => {
+          filters = { pillar: "all", status: "all", search: "", bookOnly: false, weekIds: null, weekNum: null };
+          render();
+        });
+      });
+      document.querySelectorAll("[data-cycle-status]").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          cycleStatus(btn.dataset.cycleStatus);
+          render();
+        });
+      });
+
+      // Flashcard events
+      const fcPillar = document.getElementById("fcPillar");
+      if (fcPillar) fcPillar.addEventListener("change", (e) => {
+        fcState.pillar = e.target.value; fcState.weekIds = null; fcState.weekNum = null;
+        buildFlashcardDeck(); render();
+      });
+      const fcStatus = document.getElementById("fcStatus");
+      if (fcStatus) fcStatus.addEventListener("change", (e) => {
+        fcState.status = e.target.value;
+        buildFlashcardDeck(); render();
+      });
+      const fcShuffle = document.getElementById("fcShuffle");
+      if (fcShuffle) fcShuffle.addEventListener("click", () => {
+        fcState.shuffled = !fcState.shuffled;
+        buildFlashcardDeck(); render();
+      });
+      ["fcRestart", "fcRestartDone"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("click", () => { buildFlashcardDeck(); render(); });
+      });
+      const fcShowAll = document.getElementById("fcShowAllBtn");
+      if (fcShowAll) fcShowAll.addEventListener("click", () => {
+        fcState.status = "all"; buildFlashcardDeck(); render();
+      });
+      const fcClearWeek = document.getElementById("fcClearWeek");
+      if (fcClearWeek) fcClearWeek.addEventListener("click", () => {
+        fcState.weekIds = null; fcState.weekNum = null; buildFlashcardDeck(); render();
+      });
+      const fcToScenarios = document.getElementById("fcToScenarios");
+      if (fcToScenarios) fcToScenarios.addEventListener("click", () => {
+        quizState.started = false; switchTab("scenarios");
+      });
+      const fcCard = document.getElementById("fcCard");
+      if (fcCard) {
+        fcCard.addEventListener("click", (e) => {
+          if (e.target.closest("#fcHintBtn") || e.target.closest("#fcOpenFull")) return;
+          fcState.flipped = !fcState.flipped;
+          fcCard.classList.toggle("is-flipped", fcState.flipped);
+        });
+      }
+      const fcHintBtn = document.getElementById("fcHintBtn");
+      if (fcHintBtn) {
+        fcHintBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          fcState.showHint = !fcState.showHint;
+          render();
+        });
+      }
+      const fcOpenFull = document.getElementById("fcOpenFull");
+      if (fcOpenFull) {
+        fcOpenFull.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const cid = fcState.deck[fcState.index];
+          if (cid) openConceptModal(cid);
+        });
+      }
+      document.querySelectorAll("[data-fc-rate]").forEach(btn => {
+        btn.addEventListener("click", () => rateCurrentFlashcard(btn.dataset.fcRate));
+      });
+
+      // Scenario events
+      const qPillar = document.getElementById("quizPillar");
+      if (qPillar) qPillar.addEventListener("change", (e) => { quizState.pillar = e.target.value; });
+      const qLen = document.getElementById("quizLength");
+      if (qLen) qLen.addEventListener("change", (e) => { quizState.length = e.target.value; });
+      const qStart = document.getElementById("quizStartBtn");
+      if (qStart) qStart.addEventListener("click", startScenarioQuiz);
+      const qQuit = document.getElementById("quizQuitBtn");
+      if (qQuit) qQuit.addEventListener("click", () => { quizState.started = false; render(); });
+      const qCfg = document.getElementById("quizConfigBtn");
+      if (qCfg) qCfg.addEventListener("click", () => { quizState.started = false; render(); });
+      const qRetry = document.getElementById("quizRetryBtn");
+      if (qRetry) qRetry.addEventListener("click", startScenarioQuiz);
+      document.querySelectorAll("[data-quiz-opt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quizState.selected !== null) return;
+          const oid = btn.dataset.quizOpt;
+          const q = quizState.questions[quizState.index];
+          quizState.selected = oid;
+          state.scenarioStats.answered = (state.scenarioStats.answered || 0) + 1;
+          touchStreak();
+          if (oid === q.correct) {
+            quizState.score++;
+            state.scenarioStats.correct = (state.scenarioStats.correct || 0) + 1;
+          }
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll("[data-quiz-mark-fluent]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          setStatus(btn.dataset.quizMarkFluent, "fluent");
+          render();
+        });
+      });
+      const qNext = document.getElementById("quizNextBtn");
+      if (qNext) qNext.addEventListener("click", () => {
+        if (quizState.index + 1 >= quizState.questions.length) {
+          quizState.finished = true;
+          const pct = Math.round((quizState.score / quizState.questions.length) * 100);
+          if (pct > (state.scenarioStats.bestPct || 0)) {
+            state.scenarioStats.bestPct = pct;
+            saveState();
+          }
+        } else {
+          quizState.index++;
+          quizState.selected = null;
+        }
+        render();
+      });
+
+      // Guide / Roadmap events
+      document.querySelectorAll("[data-toggle-week]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const wk = Number(btn.dataset.toggleWeek);
+          const idx = state.completedWeeks.indexOf(wk);
+          if (idx === -1) {
+            state.completedWeeks.push(wk);
+            touchStreak();
+            showToast(`Week ${wk} marked complete`);
+          } else {
+            state.completedWeeks.splice(idx, 1);
+          }
+          saveState();
+          render();
+        });
+      });
+      document.querySelectorAll("[data-week-browse]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const wk = Number(btn.dataset.weekBrowse);
+          const wObj = APP_DATA.roadmap.find(x => x.week === wk);
+          filters = { pillar: "all", status: "all", search: "", bookOnly: false, weekIds: wObj.ids, weekNum: wk };
+          switchTab("library");
+        });
+      });
+      document.querySelectorAll("[data-week-flash]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const wk = Number(btn.dataset.weekFlash);
+          const wObj = APP_DATA.roadmap.find(x => x.week === wk);
+          fcState.pillar = "all"; fcState.status = "all"; fcState.weekIds = wObj.ids; fcState.weekNum = wk;
+          buildFlashcardDeck();
+          switchTab("flashcards");
+        });
+      });
+    }
+
+    // Reset Modal Helpers
+    function openResetModal() {
+      const m = document.getElementById("resetModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+    function closeResetModal() {
+      const m = document.getElementById("resetModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+    }
+
+    // Static listeners
+    document.getElementById("brandBtn").addEventListener("click", () => switchTab("overview"));
+    document.querySelectorAll(".nav-tab").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById("detailClose").addEventListener("click", closeConceptModal);
+    document.getElementById("detailBackdrop").addEventListener("click", closeConceptModal);
+    document.getElementById("detailPrev").addEventListener("click", () => stepConceptModal(-1));
+    document.getElementById("detailNext").addEventListener("click", () => stepConceptModal(1));
+    document.getElementById("resetCancel").addEventListener("click", closeResetModal);
+    document.getElementById("resetBackdrop").addEventListener("click", closeResetModal);
+    document.getElementById("resetConfirm").addEventListener("click", () => {
+      state = JSON.parse(JSON.stringify(defaultState));
+      saveState();
+      closeResetModal();
+      buildFlashcardDeck();
+      quizState.started = false;
+      render();
+      showToast("All progress cleared");
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      if (tag === "input" || tag === "textarea" || tag === "select") {
+        if (e.key === "Escape" && detailConceptId) closeConceptModal();
+        return;
+      }
+      if (detailConceptId) {
+        if (e.key === "Escape") closeConceptModal();
+        else if (e.key === "ArrowLeft") stepConceptModal(-1);
+        else if (e.key === "ArrowRight") stepConceptModal(1);
+        return;
+      }
+      if (activeTab === "flashcards" && !fcState.sessionDone && fcState.deck.length > 0) {
+        if (e.key === " " || e.code === "Space") {
+          e.preventDefault();
+          fcState.flipped = !fcState.flipped;
+          const card = document.getElementById("fcCard");
+          if (card) card.classList.toggle("is-flipped", fcState.flipped);
+        } else if (e.key === "1") {
+          rateCurrentFlashcard("again");
+        } else if (e.key === "2") {
+          rateCurrentFlashcard("learning");
+        } else if (e.key === "3") {
+          rateCurrentFlashcard("fluent");
+        }
+      }
+    });
+
+    // Initial render
+    updateTabHighlight();
+    render();
+  </script>
+</body>
+</html>
